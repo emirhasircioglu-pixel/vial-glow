@@ -1,0 +1,3781 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vial Glow — Color Sort Puzzle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #0a1020;
+      --bg-b: #16213e;
+      --bg-c: #1c193a;
+      --surface: rgba(255, 255, 255, 0.08);
+      --surface-hover: rgba(255, 255, 255, 0.15);
+      --surface-border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --text-muted: rgba(226, 232, 240, 0.72);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --gold: #fbbf24;
+      --danger: #fb7185;
+      --modal-bg: rgba(15, 23, 42, 0.92);
+      --badge-bg: #0f172a;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-sunset {
+      --bg-a: #2d1230;
+      --bg-b: #642142;
+      --bg-c: #b44b38;
+      --surface: rgba(255, 235, 220, 0.12);
+      --surface-hover: rgba(255, 235, 220, 0.22);
+      --surface-border: rgba(255, 210, 185, 0.22);
+      --text: #fff7ed;
+      --text-muted: rgba(255, 237, 213, 0.78);
+      --accent: #fb923c;
+      --accent-glow: rgba(251, 146, 60, 0.4);
+      --modal-bg: rgba(45, 18, 48, 0.94);
+      --badge-bg: #2d1230;
+    }
+    body.theme-zen {
+      --bg-a: #0a1f1c;
+      --bg-b: #133931;
+      --bg-c: #1c4e43;
+      --surface: rgba(209, 250, 229, 0.1);
+      --surface-hover: rgba(209, 250, 229, 0.18);
+      --surface-border: rgba(167, 243, 208, 0.2);
+      --text: #ecfdf5;
+      --text-muted: rgba(209, 250, 229, 0.74);
+      --accent: #34d399;
+      --accent-glow: rgba(52, 211, 153, 0.35);
+      --modal-bg: rgba(10, 31, 28, 0.94);
+      --badge-bg: #0a1f1c;
+    }
+    body.theme-frost {
+      --bg-a: #0c1f33;
+      --bg-b: #143656;
+      --bg-c: #204e74;
+      --surface: rgba(224, 242, 254, 0.11);
+      --surface-hover: rgba(224, 242, 254, 0.2);
+      --surface-border: rgba(186, 230, 253, 0.24);
+      --text: #f0f9ff;
+      --text-muted: rgba(224, 242, 254, 0.76);
+      --accent: #7dd3fc;
+      --accent-glow: rgba(125, 211, 252, 0.38);
+      --modal-bg: rgba(12, 31, 51, 0.94);
+      --badge-bg: #0c1f33;
+    }
+    /* Shop cards */
+    .shop-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-align: left;
+      margin: 12px 0 8px;
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .shop-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 8px;
+      border-radius: 16px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .shop-card:hover:not(:disabled) {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+    .shop-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    .shop-card.locked {
+      opacity: 0.56;
+    }
+    .shop-swatch {
+      width: 34px;
+      height: 22px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .shop-name {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .shop-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .shop-card.selected .shop-status { color: var(--accent); }
+    .shop-card.locked .shop-status { color: var(--gold); }
+    .shop-stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    body.light {
+      --bg-a: #edf2f9;
+      --bg-b: #dce6f5;
+      --bg-c: #e7e3f7;
+      --surface: rgba(255, 255, 255, 0.74);
+      --surface-hover: rgba(255, 255, 255, 0.94);
+      --surface-border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --text-muted: rgba(30, 41, 59, 0.68);
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.25);
+      --gold: #d97706;
+      --danger: #e11d48;
+      --modal-bg: rgba(255, 255, 255, 0.95);
+      --badge-bg: #ffffff;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(145deg, var(--bg-a), var(--bg-b) 55%, var(--bg-c));
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Ambient floating orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    body.light .orb { opacity: 0.38; }
+    .orb-1 {
+      width: 320px; height: 320px;
+      top: -90px; left: -70px;
+      background: #38bdf8;
+    }
+    .orb-2 {
+      width: 360px; height: 360px;
+      bottom: -110px; right: -80px;
+      background: #a855f7;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 240px; height: 240px;
+      top: 40%; left: 55%;
+      background: #fb7185;
+      opacity: 0.14;
+      animation-delay: -11s;
+    }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(28px, -22px) scale(1.08); }
+    }
+
+    /* Header */
+    .header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 8px;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .pill-btn:hover { background: var(--surface-hover); }
+    .pill-btn:active { transform: scale(0.95); }
+
+    .icon-btn {
+      width: 40px;
+      padding: 0;
+    }
+    .icon-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .level-title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+    }
+    .level-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .level-stat strong {
+      color: var(--text);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stars-inline {
+      display: inline-flex;
+      gap: 2px;
+      font-size: 13px;
+    }
+    .star-on { color: var(--gold); }
+    .star-off { opacity: 0.25; }
+
+    /* Main canvas stage */
+    .stage {
+      position: relative;
+      z-index: 5;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* Onboarding hint pill */
+    .hint-banner {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      white-space: nowrap;
+      max-width: calc(100% - 28px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hint-banner.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Stuck toast */
+    .stuck-banner {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--modal-bg);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: calc(100% - 24px);
+    }
+    .stuck-banner.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .stuck-banner span {
+      color: var(--danger);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Bottom Dock */
+    .dock {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    .dock-btn {
+      position: relative;
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 68px;
+      max-width: 120px;
+      height: 66px;
+      padding: 6px 8px;
+      border-radius: 18px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .dock-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+    .dock-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+    .dock-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .dock-btn.pulse {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55);
+      animation: dockPulse 1.8s infinite;
+    }
+    @keyframes dockPulse {
+      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+
+    .badge {
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--badge-bg);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    .badge.gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+    }
+    .badge.empty {
+      background: #64748b;
+      color: #f8fafc;
+    }
+    .badge.ad {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 10px;
+      padding: 0 5px;
+      min-width: 24px;
+    }
+
+    /* Rewarded Ad Modal */
+    .ad-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 28px 18px;
+      margin: 12px 0 16px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1 55%, #a855f7);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25);
+    }
+    .ad-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%);
+      animation: adShimmer 2.2s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes adShimmer {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+    .ad-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.28);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .ad-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      position: relative;
+      z-index: 1;
+    }
+    .ad-desc {
+      font-size: 13px;
+      opacity: 0.92;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .ad-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--surface-border);
+    }
+    /* Player nickname bar */
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      margin-bottom: 12px;
+    }
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .profile-input {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--surface-border);
+      background: rgba(0, 0, 0, 0.14);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    body.light .profile-input {
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .profile-input:focus {
+      border-color: var(--accent);
+    }
+    .profile-save-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .profile-save-btn.saved {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    /* Stats & Leaderboard Modal */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      margin-bottom: 14px;
+    }
+    .seg-tab {
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .seg-tab.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.28);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      padding: 13px 10px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      text-align: center;
+    }
+    .kpi-card .k-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi-card .k-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .prog-wrap {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .prog-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: var(--text-muted);
+    }
+    .prog-head strong { color: var(--text); }
+    .prog-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #6366f1);
+      transition: width 0.35s ease;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .filter-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-glow);
+    }
+    .records-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .rec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      font-size: 13px;
+    }
+    .rec-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+    }
+    .rec-lvl {
+      min-width: 34px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rec-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+    .rec-meta strong { font-size: 13px; font-variant-numeric: tabular-nums; }
+    .rec-meta span { font-size: 11px; color: var(--text-muted); }
+    .rec-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .clean-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+    body.light .clean-chip { color: #047857; }
+    .clean-chip.muted {
+      background: var(--surface);
+      color: var(--text-muted);
+      border-color: var(--surface-border);
+    }
+    .clean-chip.record {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+    body.light .clean-chip.record { color: #b45309; }
+    .win-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: -8px 0 12px;
+    }
+    .empty-state {
+      padding: 24px 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px dashed var(--surface-border);
+    }
+    .local-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .rec-play-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface-hover);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ad-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      transition: width 0.1s linear;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(5, 10, 22, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 26px;
+      border: 1px solid var(--surface-border);
+      background: var(--modal-bg);
+      box-shadow: var(--shadow);
+      padding: 24px 22px 22px;
+      text-align: center;
+      transform: scale(0.92) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal h2 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .modal p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .win-stars {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0 18px;
+      font-size: 40px;
+    }
+    .win-stars span {
+      display: inline-block;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    }
+    .win-stars .off { opacity: 0.2; filter: grayscale(1); }
+    .win-stars .on {
+      color: var(--gold);
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.55));
+      animation: starPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .win-stars .on:nth-child(2) { animation-delay: 0.12s; }
+    .win-stars .on:nth-child(3) { animation-delay: 0.24s; }
+    @keyframes starPop {
+      0% { transform: scale(0.3) rotate(-25deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+    }
+    .stat-card .lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .stat-card .val {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-primary, .btn-secondary {
+      flex: 1;
+      height: 46px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--surface-border);
+    }
+    .btn-primary:hover, .btn-secondary:hover { filter: brightness(1.07); }
+    .btn-primary:active, .btn-secondary:active { transform: scale(0.96); }
+
+    /* Level grid */
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 20px; }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .lvl-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      aspect-ratio: 1 / 0.92;
+      border-radius: 16px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .lvl-cell:hover:not(:disabled) {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+    .lvl-cell.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    .lvl-cell.locked {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .lvl-cell .mini-stars {
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 480px) {
+      .header { padding: 10px 12px 6px; }
+      .pill-btn { height: 36px; padding: 0 11px; font-size: 13px; }
+      .icon-btn { width: 36px; }
+      .level-stat { font-size: 12px; padding: 5px 10px; gap: 6px; }
+      .dock { gap: 8px; padding: 8px 12px calc(14px + env(safe-area-inset-bottom, 0px)); }
+      .dock-btn { height: 60px; border-radius: 16px; font-size: 11px; }
+      .level-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <header class="header">
+      <div class="header-left">
+        <button id="levelBtn" class="pill-btn" aria-label="Bölüm seç">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span id="levelLabel">Bölüm 1</span>
+        </button>
+        <button id="statsBtn" class="pill-btn icon-btn" title="Rekorlar ve İstatistik" aria-label="Rekorlar ve istatistikleri aç">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </button>
+      </div>
+
+      <div class="level-stat">
+        <span id="movesStatWrap"><span id="movesWord">Hamle</span> <strong id="movesVal">0</strong></span>
+        <span style="opacity:.35">•</span>
+        <span class="stars-inline" id="liveStars" aria-label="Tahmini yıldız">
+          <span class="star-on">★</span><span class="star-on">★</span><span class="star-on">★</span>
+        </span>
+      </div>
+
+      <div class="header-right">
+        <button id="langBtn" class="pill-btn" style="padding:0 10px;font-size:12px;" title="Language / Dil" aria-label="Dil değiştir / Change language">TR</button>
+        <button id="shopBtn" class="pill-btn icon-btn" title="Şişe ve Tema Mağazası" aria-label="Şişe ve tema mağazasını aç">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+        </button>
+        <button id="symbolBtn" class="pill-btn icon-btn" title="Renk sembolleri" aria-label="Renk sembollerini aç veya kapat">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3"/><polygon points="17 6 21 12 13 12 17 6"/><rect x="6" y="15" width="6" height="6" rx="1"/><path d="M16 15l3 3-3 3-3-3z"/></svg>
+        </button>
+        <button id="soundBtn" class="pill-btn icon-btn" title="Ses aç/kapat" aria-label="Sesi aç veya kapat">
+          <svg id="soundIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="soundIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="themeBtn" class="pill-btn icon-btn" title="Tema değiştir" aria-label="Gece gündüz temasını değiştir">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="hint-banner" id="hintBanner">Aynı renkleri tek tüpte topla — başlamak için bir tüpe dokun</div>
+      <canvas id="gameCanvas"></canvas>
+      <div class="stuck-banner" id="stuckBanner">
+        <span id="stuckText">Hamle kalmadı!</span>
+        <button id="stuckUndoBtn" class="pill-btn" style="height:32px;padding:0 10px;font-size:12px;">Geri Al</button>
+        <button id="stuckTubeBtn" class="pill-btn" style="height:32px;padding:0 10px;font-size:12px;">+1 Tüp</button>
+        <button id="stuckRestartBtn" class="pill-btn" style="height:32px;padding:0 10px;font-size:12px;">Yeniden</button>
+      </div>
+    </main>
+
+    <nav class="dock" aria-label="Oyun kontrolleri">
+      <button id="undoBtn" class="dock-btn" aria-label="Son hamleyi geri al">
+        <span class="badge" id="undoBadge">1</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        <span id="lblUndo">Geri Al</span>
+      </button>
+
+      <button id="restartBtn" class="dock-btn" aria-label="Bölümü yeniden başlat">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span id="lblRestart">Yeniden</span>
+      </button>
+
+      <button id="hintBtn" class="dock-btn" aria-label="İpucu göster">
+        <span class="badge" id="hintBadge">1</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        <span id="lblHint">İpucu</span>
+      </button>
+
+      <button id="extraTubeBtn" class="dock-btn" aria-label="Ekstra boş tüp ekle">
+        <span class="badge gold" id="extraTubeBadge">1</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v14a2 2 0 0 0 4 0V3"/><path d="M17 11h4M19 9v4"/></svg>
+        <span id="lblTube">+1 Tüp</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Level Complete Modal -->
+  <div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal">
+      <h2 id="winTitle">Harika!</h2>
+      <p id="winSubtitle">Bölüm 1 tamamlandı</p>
+      <div class="win-badges" id="winBadges"></div>
+      <div class="win-stars" id="winStars">
+        <span class="on">★</span>
+        <span class="on">★</span>
+        <span class="on">★</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="lbl" id="winLblMoves">Hamle</div>
+          <div class="val" id="winMoves">12</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl" id="winLblPar">Hedef</div>
+          <div class="val" id="winPar">15</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl" id="winLblBest">En İyi</div>
+          <div class="val" id="winBest">12</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="winReplayBtn" class="btn-secondary">Tekrar</button>
+        <button id="winNextBtn" class="btn-primary">Sonraki Bölüm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div class="modal-backdrop" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="levelModalTitle">Bölümler (100)</h2>
+        <button id="closeLevelModalBtn" class="pill-btn icon-btn" aria-label="Kapat" style="height:34px;width:34px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="level-grid" id="levelGrid"></div>
+    </div>
+  </div>
+
+  <!-- Bottle & Theme Collection Shop Modal -->
+  <div class="modal-backdrop" id="shopModal" role="dialog" aria-modal="true" aria-labelledby="shopModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="shopModalTitle">Koleksiyon</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="shop-stars-pill" id="shopStarBalance">★ 0</span>
+          <button id="closeShopModalBtn" class="pill-btn icon-btn" aria-label="Kapat" style="height:34px;width:34px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="shop-section-title" id="shopSecBottles">Şişe Şekilleri</div>
+      <div class="shop-grid" id="bottleGrid"></div>
+      <div class="shop-section-title" id="shopSecThemes">Arka Plan Temaları</div>
+      <div class="shop-grid" id="themeGrid"></div>
+    </div>
+  </div>
+
+  <!-- Stats & Leaderboard Modal -->
+  <div class="modal-backdrop" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="statsModalTitle">Rekorlar & İstatistik</h2>
+        <button id="closeStatsModalBtn" class="pill-btn icon-btn" aria-label="Kapat" style="height:34px;width:34px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="profile-bar">
+        <div class="profile-avatar" id="profileAvatar">O</div>
+        <input type="text" id="playerNameInput" class="profile-input" maxlength="18" placeholder="Kullanıcı adın (rumuz)" aria-label="Kullanıcı adı" />
+        <button id="saveNameBtn" class="profile-save-btn">Kaydet</button>
+      </div>
+      <div class="seg-tabs" role="tablist">
+        <button id="tabStatsBtn" class="seg-tab active" role="tab" aria-selected="true">Genel İstatistik</button>
+        <button id="tabRecordsBtn" class="seg-tab" role="tab" aria-selected="false">En Az Hamle</button>
+      </div>
+
+      <div id="statsTabPane">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="k-val" id="statCompleted">0 / 100</div>
+            <div class="k-lbl" id="statLblCompleted">Tamamlanan</div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-val" id="statStars">0 / 300</div>
+            <div class="k-lbl" id="statLblStars">Toplam Yıldız</div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-val" id="statClean">0</div>
+            <div class="k-lbl" id="statLblClean">Jokersiz Rozet</div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-val" id="statTotalMoves">—</div>
+            <div class="k-lbl" id="statLblTotalMoves">Toplam En İyi Hamle</div>
+          </div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-head">
+            <span id="statLblProgress">100 Bölüm İlerlemesi</span>
+            <strong id="statPct">%0</strong>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="statProgFill"></div>
+          </div>
+        </div>
+        <p class="local-note" id="statLocalNote">Rekorların bu cihazda saklanır. Çok oyunculu sürümde Apple Game Center veya Google Play Games ile çevrimiçi sıralamaya bağlanabilir.</p>
+      </div>
+
+      <div id="recordsTabPane" style="display:none;">
+        <div class="filter-row">
+          <button id="filterAllBtn" class="filter-pill active">Tümü</button>
+          <button id="filterCleanBtn" class="filter-pill">Jokersiz ✦</button>
+        </div>
+        <div class="records-list" id="recordsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rewarded Ad Simulation Modal -->
+  <div class="modal-backdrop" id="adModal" role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="adModalTitle" style="font-size:18px;">Ödüllü Reklam</h2>
+        <span id="adCountdown" style="font-size:13px;font-weight:700;color:var(--text-muted);">5 sn</span>
+      </div>
+      <div class="ad-box">
+        <span class="ad-tag" id="adTagText">Reklam Simülasyonu</span>
+        <div class="ad-title" id="adRewardTitle">+1 Geri Al Hakkı</div>
+        <p class="ad-desc" id="adDescText">Kısa reklamı tamamladığında seçtiğin joker hakkı hesabına eklenir.</p>
+      </div>
+      <div class="ad-progress-track">
+        <div class="ad-progress-fill" id="adProgressFill"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="adCancelBtn" class="btn-secondary">Vazgeç</button>
+        <button id="adClaimBtn" class="btn-primary" disabled>Bekleniyor...</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const CAP = 4;
+      const STORAGE_KEY = 'aura_sort_save_v1';
+
+      const I18N = {
+        tr: {
+          pageTitle: 'Vial Glow — Renk Sıralama Bulmacası',
+          levelPrefix: 'Bölüm',
+          moves: 'Hamle',
+          onboarding: 'Aynı renkleri tek tüpte topla — başlamak için bir tüpe dokun',
+          stuck: 'Hamle kalmadı!',
+          undo: 'Geri Al',
+          restart: 'Yeniden',
+          hint: 'İpucu',
+          extraTube: '+1 Tüp',
+          levelsTitle: 'Bölümler (100)',
+          collectionTitle: 'Koleksiyon',
+          bottleShapes: 'Şişe Şekilleri',
+          bgThemes: 'Arka Plan Temaları',
+          active: 'Seçili',
+          equip: 'Kullan',
+          free: 'Ücretsiz',
+          recordsTitle: 'Rekorlar & İstatistik',
+          tabOverview: 'Genel İstatistik',
+          tabRecords: 'En Az Hamle',
+          completed: 'Tamamlanan',
+          totalStars: 'Toplam Yıldız',
+          cleanBadges: 'Jokersiz Rozet',
+          totalBestMoves: 'Toplam En İyi Hamle',
+          progress100: '100 Bölüm İlerlemesi',
+          localNote: 'Rekorların bu cihazda saklanır. Çok oyunculu sürümde Apple Game Center veya Google Play Games ile çevrimiçi sıralamaya bağlanabilir.',
+          filterAll: 'Tümü',
+          filterClean: 'Jokersiz ✦',
+          emptyAll: 'Henüz tamamlanan bölüm yok. İlk bölümünü bitirerek en az hamle tablonu başlat!',
+          emptyClean: 'Henüz jokersiz çözülen bölüm yok. Bir bölümü joker kullanmadan bitirerek ✦ rozetini kazan!',
+          play: 'Oyna',
+          target: 'Hedef',
+          best: 'En İyi',
+          replay: 'Tekrar',
+          nextLevel: 'Sonraki Bölüm',
+          playAgain: 'Baştan Oyna',
+          allDone: '100 bölümün tamamını bitirdin!',
+          levelDone: (l, t) => `Bölüm ${l} / ${t} tamamlandı`,
+          winTitles: ['Tebrikler!', 'Çok İyi!', 'Mükemmel!'],
+          cleanSolve: '✦ Jokersiz Çözüm',
+          jokerUsed: 'Joker Kullanıldı',
+          newRecord: '★ Yeni Rekor!',
+          cleanChip: '✦ Jokersiz',
+          jokerChip: 'Jokerli',
+          movesUnit: 'hamle',
+          save: 'Kaydet',
+          saved: 'Kaydedildi ✓',
+          namePlaceholder: 'Kullanıcı adın (rumuz)',
+          defaultPlayer: 'Oyuncu',
+          adTitle: 'Ödüllü Reklam',
+          adTag: 'Reklam Simülasyonu',
+          adDesc: 'Kısa reklamı tamamladığında seçtiğin joker hakkı hesabına eklenir.',
+          adWait: 'Bekleniyor...',
+          adReady: 'Hazır!',
+          adClaim: 'Ödülü Al (+1)',
+          adCancel: 'Vazgeç',
+          secUnit: 'sn',
+          rewardUndo: '+1 Geri Al Hakkı',
+          rewardHint: '+1 İpucu Hakkı',
+          rewardTube: '+1 Boş Tüp Hakkı',
+          bottles: { classic: 'Klasik Tüp', potion: 'İksir Şişesi', carafe: 'Kristal Karaf', perfume: 'Parfüm Şişesi' },
+          themes: { dark: 'Gece', light: 'Gündüz', sunset: 'Gün Batımı', zen: 'Zen Bahçesi', frost: 'Kış / Buzul' }
+        },
+        en: {
+          pageTitle: 'Vial Glow — Color Sort Puzzle',
+          levelPrefix: 'Level',
+          moves: 'Moves',
+          onboarding: 'Sort matching colors into each vial — tap any vial to start',
+          stuck: 'No moves left!',
+          undo: 'Undo',
+          restart: 'Restart',
+          hint: 'Hint',
+          extraTube: '+1 Vial',
+          levelsTitle: 'Levels (100)',
+          collectionTitle: 'Collection',
+          bottleShapes: 'Bottle Shapes',
+          bgThemes: 'Background Themes',
+          active: 'Active',
+          equip: 'Equip',
+          free: 'Free',
+          recordsTitle: 'Records & Stats',
+          tabOverview: 'Overview',
+          tabRecords: 'Fewest Moves',
+          completed: 'Completed',
+          totalStars: 'Total Stars',
+          cleanBadges: 'No-Booster',
+          totalBestMoves: 'Total Best Moves',
+          progress100: '100-Level Progress',
+          localNote: 'Your records are saved on this device. Ready for Apple Game Center or Google Play Games online leaderboards on release.',
+          filterAll: 'All',
+          filterClean: 'No-Booster ✦',
+          emptyAll: 'No completed levels yet. Finish your first level to start your fewest-moves table!',
+          emptyClean: 'No booster-free solves yet. Beat a level without boosters to earn the ✦ badge!',
+          play: 'Play',
+          target: 'Par',
+          best: 'Best',
+          replay: 'Replay',
+          nextLevel: 'Next Level',
+          playAgain: 'Play Again',
+          allDone: 'You completed all 100 levels!',
+          levelDone: (l, t) => `Level ${l} / ${t} complete`,
+          winTitles: ['Well Done!', 'Great Job!', 'Perfect!'],
+          cleanSolve: '✦ No-Booster Solve',
+          jokerUsed: 'Booster Used',
+          newRecord: '★ New Record!',
+          cleanChip: '✦ Clean',
+          jokerChip: 'Assisted',
+          movesUnit: 'moves',
+          save: 'Save',
+          saved: 'Saved ✓',
+          namePlaceholder: 'Your nickname',
+          defaultPlayer: 'Player',
+          adTitle: 'Rewarded Ad',
+          adTag: 'Ad Simulation',
+          adDesc: 'Complete this short ad to earn +1 charge for your selected booster.',
+          adWait: 'Please wait...',
+          adReady: 'Ready!',
+          adClaim: 'Claim (+1)',
+          adCancel: 'Cancel',
+          secUnit: 's',
+          rewardUndo: '+1 Undo Charge',
+          rewardHint: '+1 Hint Charge',
+          rewardTube: '+1 Extra Vial',
+          bottles: { classic: 'Classic Tube', potion: 'Potion Flask', carafe: 'Crystal Carafe', perfume: 'Perfume Bottle' },
+          themes: { dark: 'Midnight', light: 'Daylight', sunset: 'Sunset Glow', zen: 'Zen Garden', frost: 'Arctic Frost' }
+        }
+      };
+
+      function detectDefaultLang() {
+        try {
+          const nl = (navigator.language || 'en').toLowerCase();
+          return nl.startsWith('tr') ? 'tr' : 'en';
+        } catch (e) {
+          return 'en';
+        }
+      }
+
+      // 10 jewel-toned liquid palettes with high separation + optional geometric symbols
+      const PALETTE = [
+        { name: 'Mercan',   top: '#ff7a8a', mid: '#f43f5e', bot: '#be123c', sym: '●' },
+        { name: 'Safir',    top: '#60a5fa', mid: '#2563eb', bot: '#1e3a8a', sym: '▲' },
+        { name: 'Zümrüt',   top: '#34d399', mid: '#10b981', bot: '#047857', sym: '◆' },
+        { name: 'Kehribar', top: '#fde047', mid: '#f59e0b', bot: '#b45309', sym: '★' },
+        { name: 'Lavanta',  top: '#c084fc', mid: '#9333ea', bot: '#581c87', sym: '■' },
+        { name: 'Turkuaz',  top: '#22d3ee', mid: '#06b6d4', bot: '#0e7490', sym: '✚' },
+        { name: 'Şeftali',  top: '#fdba74', mid: '#f97316', bot: '#c2410c', sym: '♥' },
+        { name: 'Fuşya',    top: '#f472b6', mid: '#ec4899', bot: '#9d174d', sym: '⬟' },
+        { name: 'Fıstık',   top: '#a3e635', mid: '#65a30d', bot: '#365314', sym: '✦' },
+        { name: 'İndigo',   top: '#a5b4fc', mid: '#6366f1', bot: '#312e81', sym: '◈' },
+        { name: 'Bordo',    top: '#fda4af', mid: '#9f1239', bot: '#4c0519', sym: '✖' },
+        { name: 'Buzul',    top: '#e0f2fe', mid: '#7dd3fc', bot: '#0369a1', sym: '○' }
+      ];
+
+      // 18 mathematically verified solvable levels
+      const TOTAL_LEVELS = 100;
+      const VERIFIED_LEVELS = [{"colors":3,"tubes":[[0,1,1,2],[1,0,2,0],[2,2,1,0],[],[]],"par":8},{"colors":3,"tubes":[[2,0,1,1],[0,2,2,0],[0,1,1,2],[],[]],"par":9},{"colors":4,"tubes":[[3,3,2,0],[2,1,2,0],[1,3,0,2],[3,1,0,1],[],[]],"par":16},{"colors":4,"tubes":[[0,0,3,2],[1,0,1,3],[2,3,1,0],[2,2,1,3],[],[]],"par":13},{"colors":4,"tubes":[[1,0,2,2],[1,3,3,0],[3,1,2,1],[3,0,0,2],[],[]],"par":12},{"colors":4,"tubes":[[3,0,3,3],[0,0,2,1],[1,1,0,2],[2,2,1,3],[],[]],"par":9},{"colors":5,"tubes":[[0,4,1,0],[0,4,1,2],[2,2,1,2],[3,4,3,4],[0,3,1,3],[],[]],"par":18},{"colors":5,"tubes":[[1,1,2,0],[1,4,0,0],[4,2,4,2],[3,1,3,3],[4,0,2,3],[],[]],"par":15},{"colors":5,"tubes":[[0,1,3,4],[2,1,0,4],[4,0,2,3],[1,2,3,4],[1,0,2,3],[],[]],"par":17},{"colors":5,"tubes":[[3,2,1,4],[2,4,1,1],[3,0,0,1],[4,0,3,2],[3,0,2,4],[],[]],"par":17},{"colors":5,"tubes":[[4,3,2,2],[3,1,1,4],[4,1,4,0],[2,2,0,3],[1,0,3,0],[],[]],"par":13},{"colors":5,"tubes":[[4,0,0,4],[2,3,1,1],[2,0,1,4],[4,2,2,3],[0,3,3,1],[],[]],"par":13},{"colors":6,"tubes":[[4,1,2,3],[2,5,4,1],[4,3,0,1],[3,5,5,4],[0,5,2,0],[2,1,3,0],[],[]],"par":23},{"colors":6,"tubes":[[5,2,5,2],[3,4,5,0],[3,4,0,5],[4,4,1,2],[3,1,0,0],[1,2,3,1],[],[]],"par":24},{"colors":6,"tubes":[[1,1,1,3],[2,4,3,2],[5,3,0,2],[5,3,0,4],[5,4,0,1],[4,5,0,2],[],[]],"par":23},{"colors":6,"tubes":[[0,2,1,5],[0,3,3,4],[5,4,2,4],[2,4,5,3],[1,3,0,5],[0,1,1,2],[],[]],"par":21},{"colors":6,"tubes":[[4,0,4,2],[3,2,3,5],[0,5,5,3],[1,4,2,2],[1,1,0,1],[0,5,3,4],[],[]],"par":22},{"colors":6,"tubes":[[1,3,0,3],[3,2,2,4],[5,0,3,4],[0,1,1,4],[2,2,5,0],[1,5,5,4],[],[]],"par":17},{"colors":6,"tubes":[[0,2,5,0],[5,1,5,4],[0,2,3,3],[3,1,4,2],[4,2,0,1],[1,5,3,4],[],[]],"par":26},{"colors":6,"tubes":[[5,1,0,3],[5,2,1,3],[0,0,3,2],[2,3,4,2],[4,4,4,0],[1,5,1,5],[],[]],"par":20},{"colors":7,"tubes":[[3,3,3,1],[2,6,4,2],[4,5,6,1],[5,5,1,0],[2,4,3,0],[5,0,0,1],[6,6,2,4],[],[]],"par":20},{"colors":7,"tubes":[[5,0,1,3],[3,3,6,0],[4,1,2,6],[5,1,5,2],[4,4,4,0],[0,2,6,3],[5,2,1,6],[],[]],"par":24},{"colors":7,"tubes":[[4,2,4,2],[6,6,1,4],[5,3,6,5],[1,6,4,0],[2,2,3,1],[0,5,3,5],[1,0,0,3],[],[]],"par":23},{"colors":7,"tubes":[[0,4,3,6],[0,6,0,5],[2,1,4,3],[2,6,2,6],[5,3,4,1],[1,2,5,1],[0,3,5,4],[],[]],"par":25},{"colors":7,"tubes":[[4,2,4,3],[1,3,6,4],[2,0,0,0],[6,1,2,3],[2,5,4,5],[5,3,6,6],[5,0,1,1],[],[]],"par":24},{"colors":7,"tubes":[[1,0,5,6],[3,5,1,0],[1,3,5,5],[3,4,4,4],[3,4,2,6],[6,0,2,2],[2,0,1,6],[],[]],"par":30},{"colors":7,"tubes":[[6,5,1,3],[6,3,4,2],[6,0,0,2],[5,3,4,0],[5,1,1,6],[4,2,3,4],[5,1,2,0],[],[]],"par":25},{"colors":7,"tubes":[[0,3,5,5],[1,2,2,4],[5,2,1,6],[3,1,2,6],[0,6,3,5],[4,1,0,3],[6,4,4,0],[],[]],"par":25},{"colors":7,"tubes":[[4,3,5,4],[1,3,6,2],[1,6,5,1],[2,3,5,2],[3,2,0,6],[0,0,0,5],[4,6,4,1],[],[]],"par":24},{"colors":7,"tubes":[[4,5,5,3],[2,1,3,5],[2,2,6,6],[1,0,0,4],[4,2,6,0],[5,3,1,6],[4,3,1,0],[],[]],"par":21},{"colors":7,"tubes":[[4,2,0,5],[4,5,2,1],[5,2,3,0],[4,1,6,4],[0,1,6,3],[5,6,0,3],[6,3,2,1],[],[]],"par":28},{"colors":7,"tubes":[[4,4,3,6],[0,1,1,4],[2,5,5,5],[3,6,3,2],[6,2,1,2],[0,5,4,6],[3,0,1,0],[],[]],"par":25},{"colors":8,"tubes":[[1,4,0,7],[4,7,5,4],[6,1,0,1],[3,3,3,2],[4,1,3,5],[0,5,7,2],[2,2,0,6],[6,6,5,7],[],[]],"par":22},{"colors":8,"tubes":[[4,1,2,7],[1,4,2,0],[3,3,2,7],[5,7,0,0],[6,6,1,6],[4,0,3,4],[6,5,5,2],[3,7,5,1],[],[]],"par":30},{"colors":8,"tubes":[[5,4,6,7],[0,2,3,2],[2,0,6,1],[2,1,4,3],[7,3,1,5],[5,5,0,1],[6,6,0,4],[3,7,7,4],[],[]],"par":25},{"colors":8,"tubes":[[6,3,4,4],[3,5,1,0],[1,6,0,7],[5,0,0,5],[2,5,7,7],[6,1,4,2],[3,1,2,4],[3,6,7,2],[],[]],"par":28},{"colors":8,"tubes":[[2,3,7,1],[0,3,2,4],[5,2,5,4],[1,4,6,4],[0,1,3,7],[1,2,6,3],[5,0,7,5],[7,6,0,6],[],[]],"par":33},{"colors":8,"tubes":[[0,1,0,3],[2,1,4,7],[1,7,6,5],[7,0,2,3],[5,7,1,5],[5,6,3,0],[3,4,4,2],[6,2,4,6],[],[]],"par":27},{"colors":8,"tubes":[[2,3,0,2],[4,1,0,6],[5,2,1,3],[6,7,7,1],[4,5,3,0],[3,1,7,7],[4,5,5,2],[0,4,6,6],[],[]],"par":31},{"colors":8,"tubes":[[6,2,7,4],[0,5,6,2],[4,3,3,1],[1,6,3,0],[7,2,4,5],[6,7,3,5],[0,1,7,2],[5,4,0,1],[],[]],"par":29},{"colors":8,"tubes":[[4,3,5,6],[7,2,5,0],[0,0,2,5],[6,5,1,7],[4,1,6,3],[1,1,2,4],[0,4,7,3],[7,6,2,3],[],[]],"par":29},{"colors":8,"tubes":[[5,6,0,1],[0,3,6,7],[0,6,3,7],[1,2,4,2],[2,5,4,1],[4,3,6,3],[0,4,5,7],[2,7,1,5],[],[]],"par":30},{"colors":8,"tubes":[[4,2,4,3],[0,1,2,3],[1,7,1,6],[5,7,3,4],[0,4,3,0],[0,6,1,7],[5,5,7,6],[6,2,2,5],[],[]],"par":28},{"colors":8,"tubes":[[7,6,1,2],[3,1,3,4],[0,2,4,0],[3,5,5,3],[1,6,7,7],[2,0,4,6],[1,2,5,7],[0,5,6,4],[],[]],"par":27},{"colors":8,"tubes":[[4,1,5,5],[6,6,3,1],[2,3,4,1],[3,0,7,6],[2,5,5,0],[0,2,2,7],[3,4,0,4],[7,1,7,6],[],[]],"par":28},{"colors":8,"tubes":[[2,0,1,4],[5,5,7,1],[6,7,4,6],[0,1,3,4],[1,4,5,5],[7,2,7,0],[6,0,6,3],[2,3,3,2],[],[]],"par":27},{"colors":8,"tubes":[[5,5,3,7],[1,0,1,0],[2,6,1,2],[4,4,4,0],[6,1,7,3],[7,5,3,5],[7,4,2,6],[0,2,3,6],[],[]],"par":27},{"colors":8,"tubes":[[4,6,1,2],[3,1,1,7],[0,5,6,5],[4,3,2,5],[7,3,6,2],[0,0,7,4],[6,4,2,0],[3,7,1,5],[],[]],"par":26},{"colors":9,"tubes":[[3,7,6,1],[6,8,0,7],[8,2,5,3],[4,7,8,0],[5,4,8,2],[4,5,4,1],[2,2,0,6],[0,5,3,6],[3,7,1,1],[],[]],"par":28},{"colors":9,"tubes":[[1,8,3,1],[3,2,0,2],[6,7,4,7],[6,5,4,3],[8,0,4,5],[6,0,7,2],[4,5,3,1],[7,6,2,8],[1,5,8,0],[],[]],"par":34},{"colors":9,"tubes":[[3,6,7,6],[7,2,4,0],[5,0,2,1],[2,3,1,7],[8,0,1,5],[4,5,4,2],[3,6,5,8],[0,7,6,8],[4,8,3,1],[],[]],"par":30},{"colors":9,"tubes":[[0,7,3,4],[8,2,7,5],[0,0,1,6],[1,4,7,8],[8,2,1,4],[7,3,5,5],[6,2,4,1],[3,3,8,5],[2,0,6,6],[],[]],"par":31},{"colors":9,"tubes":[[5,6,0,7],[4,1,3,2],[4,8,0,8],[3,4,2,0],[1,7,3,7],[6,8,8,6],[1,6,5,2],[0,3,7,2],[4,5,1,5],[],[]],"par":35},{"colors":9,"tubes":[[0,1,4,5],[2,0,6,8],[3,3,0,2],[5,7,6,4],[8,4,6,7],[1,7,8,3],[2,1,7,5],[3,5,0,4],[8,2,1,6],[],[]],"par":33},{"colors":9,"tubes":[[0,1,7,6],[0,7,4,7],[2,8,3,3],[2,6,0,2],[1,7,8,8],[5,4,4,5],[2,3,1,5],[6,0,3,6],[1,4,5,8],[],[]],"par":34},{"colors":9,"tubes":[[7,5,7,0],[6,0,3,0],[2,5,8,4],[1,8,4,5],[8,3,7,4],[6,1,4,2],[6,8,5,3],[1,0,3,2],[6,7,1,2],[],[]],"par":36},{"colors":9,"tubes":[[6,1,6,0],[8,7,5,7],[4,2,4,3],[2,8,7,1],[8,3,0,1],[0,7,1,4],[5,2,0,3],[5,4,5,8],[6,6,3,2],[],[]],"par":32},{"colors":9,"tubes":[[4,8,6,1],[3,4,8,3],[2,8,7,1],[0,5,3,2],[4,5,0,6],[7,4,3,5],[7,1,0,2],[7,0,6,2],[8,5,6,1],[],[]],"par":37},{"colors":9,"tubes":[[3,6,8,2],[1,5,4,0],[2,8,4,3],[1,4,0,8],[3,1,7,0],[7,5,1,6],[4,7,5,7],[8,2,5,6],[6,0,3,2],[],[]],"par":32},{"colors":9,"tubes":[[5,0,3,2],[7,6,6,5],[5,8,0,0],[1,1,6,8],[2,7,8,2],[4,8,7,1],[3,6,5,1],[7,4,4,0],[2,3,4,3],[],[]],"par":35},{"colors":9,"tubes":[[6,7,5,8],[1,2,7,8],[8,5,6,0],[0,3,5,4],[2,6,4,8],[2,7,3,1],[7,4,1,3],[2,4,5,6],[0,1,0,3],[],[]],"par":38},{"colors":9,"tubes":[[2,8,7,2],[1,0,8,5],[4,0,1,0],[7,4,5,7],[1,6,8,6],[4,2,7,3],[6,8,6,2],[3,5,4,3],[0,3,5,1],[],[]],"par":31},{"colors":9,"tubes":[[5,7,2,5],[6,1,8,4],[6,2,7,1],[4,1,3,4],[0,3,8,0],[7,7,2,8],[5,0,6,6],[0,3,8,1],[5,4,2,3],[],[]],"par":31},{"colors":9,"tubes":[[7,7,5,1],[5,7,8,4],[4,6,4,3],[6,3,6,3],[0,0,2,5],[8,8,2,1],[7,1,0,0],[5,3,6,1],[2,2,4,8],[],[]],"par":27},{"colors":10,"tubes":[[2,6,1,2],[3,4,6,1],[0,9,6,3],[6,0,8,5],[7,5,0,9],[4,8,1,5],[9,1,9,7],[2,0,8,7],[5,8,4,4],[7,3,3,2],[],[]],"par":34},{"colors":10,"tubes":[[0,0,5,8],[3,4,8,7],[5,6,1,2],[3,6,3,7],[7,5,4,8],[4,4,2,0],[9,3,1,2],[9,5,7,0],[1,6,6,1],[9,8,2,9],[],[]],"par":39},{"colors":10,"tubes":[[8,6,7,9],[5,0,2,5],[8,4,5,7],[1,2,7,1],[6,1,9,8],[9,0,4,6],[5,4,0,4],[2,3,0,6],[2,3,3,7],[1,9,8,3],[],[]],"par":37},{"colors":10,"tubes":[[3,4,1,6],[8,5,9,4],[3,8,6,4],[6,6,5,1],[1,5,9,5],[7,0,0,1],[2,2,8,0],[0,8,3,9],[2,2,7,3],[9,7,4,7],[],[]],"par":32},{"colors":10,"tubes":[[3,4,7,8],[3,2,4,0],[2,7,6,1],[5,6,8,0],[6,4,9,1],[1,9,7,8],[1,5,8,9],[0,3,2,7],[0,5,3,5],[2,9,6,4],[],[]],"par":39},{"colors":10,"tubes":[[5,7,5,2],[3,9,8,3],[7,4,3,1],[0,9,9,8],[6,7,2,1],[8,1,5,6],[4,5,3,2],[6,8,2,0],[6,7,0,4],[1,4,9,0],[],[]],"par":36},{"colors":10,"tubes":[[0,8,3,2],[9,2,7,3],[2,0,2,4],[4,0,1,8],[7,1,6,3],[4,3,6,1],[9,0,6,9],[5,7,8,7],[6,5,4,5],[1,8,5,9],[],[]],"par":40},{"colors":10,"tubes":[[3,9,1,9],[0,6,0,2],[4,7,8,3],[3,4,5,8],[9,6,5,1],[7,6,5,4],[7,1,8,6],[2,1,9,3],[5,2,0,7],[8,0,4,2],[],[]],"par":35},{"colors":10,"tubes":[[1,2,0,9],[3,6,3,9],[3,5,1,8],[6,6,9,3],[7,4,8,7],[5,0,2,2],[2,8,8,9],[7,4,4,5],[4,0,0,5],[1,6,7,1],[],[]],"par":34},{"colors":10,"tubes":[[6,5,3,9],[8,9,1,4],[7,5,5,9],[7,4,2,6],[6,1,3,6],[4,3,0,8],[7,0,2,2],[1,0,9,5],[1,3,8,0],[8,2,7,4],[],[]],"par":37},{"colors":10,"tubes":[[2,3,0,2],[7,6,7,5],[1,6,9,2],[5,7,3,4],[8,8,1,4],[8,9,7,3],[5,9,8,9],[3,1,4,0],[6,0,6,1],[4,2,5,0],[],[]],"par":39},{"colors":10,"tubes":[[8,2,2,6],[8,5,9,0],[6,4,7,3],[9,3,1,8],[0,3,4,9],[6,7,9,5],[2,6,0,7],[3,5,1,4],[5,1,2,7],[4,0,1,8],[],[]],"par":38},{"colors":10,"tubes":[[3,0,1,1],[6,2,9,3],[9,5,2,5],[8,9,0,2],[4,7,2,8],[4,5,9,0],[1,6,5,4],[7,8,4,3],[0,6,6,8],[3,7,7,1],[],[]],"par":36},{"colors":10,"tubes":[[6,3,9,2],[5,8,6,0],[8,2,5,2],[9,0,1,5],[7,6,8,4],[0,2,3,9],[3,1,4,9],[0,7,8,6],[5,3,7,1],[7,4,1,4],[],[]],"par":37},{"colors":11,"tubes":[[5,4,0,9],[6,6,7,5],[10,8,2,7],[7,8,10,3],[0,4,2,5],[3,2,4,3],[7,5,6,9],[10,2,4,1],[6,10,9,0],[1,1,9,1],[8,8,0,3],[],[]],"par":38},{"colors":11,"tubes":[[4,9,2,3],[10,10,4,4],[7,5,3,8],[8,5,8,1],[0,10,6,8],[9,3,6,2],[3,2,4,0],[6,10,7,7],[5,6,1,7],[9,1,1,2],[0,9,0,5],[],[]],"par":48},{"colors":11,"tubes":[[1,2,8,4],[3,2,5,0],[7,8,7,7],[8,1,2,9],[5,6,1,1],[6,4,3,6],[7,10,5,2],[10,5,3,0],[8,9,9,0],[4,6,9,0],[3,4,10,10],[],[]],"par":37},{"colors":11,"tubes":[[5,10,5,7],[6,3,7,4],[8,7,0,1],[6,3,4,2],[9,2,1,5],[2,10,8,2],[8,9,1,6],[7,6,4,9],[3,10,8,3],[0,4,9,0],[10,1,0,5],[],[]],"par":45},{"colors":11,"tubes":[[2,3,8,3],[5,0,1,4],[7,0,10,10],[6,2,7,0],[4,6,1,3],[7,10,10,0],[8,6,8,4],[5,2,4,3],[5,7,6,8],[5,9,9,9],[1,9,2,1],[],[]],"par":42},{"colors":11,"tubes":[[4,6,1,6],[1,5,2,9],[7,2,9,4],[9,7,8,3],[4,1,9,0],[8,0,5,8],[8,3,7,10],[2,0,10,7],[3,4,2,10],[6,5,1,3],[5,0,6,10],[],[]],"par":42},{"colors":11,"tubes":[[5,8,4,4],[5,3,7,6],[10,4,10,0],[9,1,2,3],[5,7,9,1],[7,6,5,10],[0,8,8,4],[2,2,1,7],[6,0,1,10],[6,3,8,9],[9,3,2,0],[],[]],"par":39},{"colors":11,"tubes":[[2,4,0,5],[2,8,5,7],[1,0,8,1],[9,10,8,2],[9,5,0,9],[6,2,4,7],[10,3,4,9],[3,6,1,5],[10,0,7,3],[1,6,3,10],[6,8,4,7],[],[]],"par":40},{"colors":11,"tubes":[[8,4,8,9],[10,6,9,10],[8,6,3,7],[10,2,5,9],[1,5,1,10],[9,4,2,6],[7,3,5,5],[4,0,4,2],[2,8,7,0],[7,0,3,3],[6,1,1,0],[],[]],"par":41},{"colors":11,"tubes":[[8,4,6,9],[0,9,0,3],[1,0,1,3],[2,2,2,5],[7,3,5,10],[5,10,0,10],[1,9,4,4],[1,6,4,10],[7,7,8,7],[3,5,6,2],[6,8,8,9],[],[]],"par":40},{"colors":11,"tubes":[[9,6,8,0],[10,5,5,7],[0,2,3,4],[9,4,8,1],[0,5,0,6],[2,10,5,10],[1,7,2,6],[3,4,2,9],[3,3,7,1],[6,10,1,4],[8,8,7,9],[],[]],"par":42},{"colors":11,"tubes":[[4,10,0,6],[9,8,0,1],[0,4,10,9],[2,8,3,9],[5,1,2,2],[8,5,7,9],[4,5,8,6],[6,7,2,3],[1,0,4,3],[10,1,7,3],[6,5,10,7],[],[]],"par":43},{"colors":12,"tubes":[[9,6,0,11],[8,6,8,10],[1,6,2,0],[0,6,3,4],[7,9,9,7],[7,2,9,5],[4,10,5,5],[8,8,11,10],[1,1,2,7],[0,5,4,2],[4,11,3,1],[11,3,3,10],[],[]],"par":43},{"colors":12,"tubes":[[7,2,11,3],[6,5,3,8],[10,6,9,10],[7,0,11,3],[6,0,2,5],[11,1,10,0],[5,8,9,4],[9,3,2,1],[1,1,4,9],[8,5,7,8],[4,11,10,2],[4,0,6,7],[],[]],"par":48},{"colors":12,"tubes":[[5,2,3,6],[2,2,5,3],[4,8,9,9],[1,11,1,10],[6,7,8,0],[4,0,1,11],[8,6,7,9],[11,10,7,10],[0,5,1,2],[3,0,3,10],[6,5,4,4],[11,9,8,7],[],[]],"par":46},{"colors":12,"tubes":[[4,11,3,7],[1,5,1,0],[8,9,0,5],[3,1,9,8],[2,5,8,1],[4,2,10,9],[9,7,0,11],[4,11,10,4],[11,6,6,7],[6,6,3,0],[5,2,8,10],[7,10,3,2],[],[]],"par":39},{"colors":12,"tubes":[[0,8,2,7],[9,6,8,11],[3,4,10,11],[1,4,9,7],[0,4,8,5],[4,8,6,0],[7,11,9,3],[2,6,5,9],[6,3,2,11],[0,10,3,10],[7,1,5,5],[1,1,10,2],[],[]],"par":44},{"colors":12,"tubes":[[6,8,7,11],[7,9,1,7],[6,3,5,8],[3,7,10,2],[9,6,11,11],[0,8,4,10],[9,1,10,3],[0,4,4,3],[2,5,8,9],[6,0,2,1],[2,5,4,0],[10,5,1,11],[],[]],"par":43},{"colors":12,"tubes":[[8,10,5,0],[11,2,6,3],[1,9,11,7],[8,11,8,0],[4,8,5,1],[9,11,5,0],[10,10,7,1],[2,4,7,3],[2,2,9,6],[7,6,1,9],[3,6,4,10],[4,5,3,0],[],[]],"par":44},{"colors":12,"tubes":[[11,1,0,1],[4,3,9,4],[1,10,8,10],[3,7,0,10],[7,0,8,11],[4,8,5,6],[6,8,9,11],[5,6,9,0],[2,3,5,7],[4,2,10,11],[2,9,1,7],[5,2,6,3],[],[]],"par":44},{"colors":12,"tubes":[[4,5,1,9],[2,2,8,11],[8,7,10,0],[9,3,7,5],[2,11,6,3],[1,5,0,9],[6,7,0,5],[10,0,11,10],[1,6,9,2],[8,3,10,7],[4,6,8,4],[1,4,11,3],[],[]],"par":48},{"colors":12,"tubes":[[4,1,3,11],[10,7,5,5],[0,8,1,8],[7,6,10,6],[9,9,2,10],[10,3,8,8],[2,9,4,6],[0,1,5,11],[0,0,5,7],[9,3,11,3],[2,7,4,11],[2,6,4,1],[],[]],"par":44}];
+
+      // --- Procedural Relaxing Web Audio Engine ---
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.noiseBuf = null;
+        }
+        unlock() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+            this.createNoiseBuffer();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        createNoiseBuffer() {
+          if (!this.ctx) return;
+          const len = this.ctx.sampleRate * 1.2;
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (last + 0.06 * white) / 1.06;
+            last = data[i];
+            data[i] *= 2.4;
+          }
+          this.noiseBuf = buf;
+        }
+        playSelect() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.08);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+        playDeselect() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(360, now + 0.08);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.12);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+        playInvalid() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(165, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.13);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.12, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+        playPour(durationSec, startFillRatio, endFillRatio) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const dur = Math.max(0.24, durationSec);
+          // Filtered liquid rush
+          if (this.noiseBuf) {
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.Q.setValueAtTime(3.2, now);
+            filter.frequency.setValueAtTime(420 + startFillRatio * 620, now);
+            filter.frequency.linearRampToValueAtTime(520 + endFillRatio * 840, now + dur);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.18, now + 0.05);
+            gain.gain.setValueAtTime(0.16, now + dur - 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.03);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            src.start(now);
+            src.stop(now + dur + 0.05);
+          }
+          // Ascending soft glass bubble plops
+          const plops = Math.max(2, Math.round(dur * 10));
+          for (let i = 0; i < plops; i++) {
+            const t = now + (i / plops) * dur * 0.88;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            const fBase = 320 + (startFillRatio + (endFillRatio - startFillRatio) * (i / plops)) * 500;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(fBase * (0.9 + Math.random() * 0.2), t);
+            osc.frequency.exponentialRampToValueAtTime(fBase * 1.45, t + 0.055);
+            g.gain.setValueAtTime(0.0008, t);
+            g.gain.linearRampToValueAtTime(0.045, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0006, t + 0.075);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.085);
+          }
+        }
+        playTubeComplete(combo = 1) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const pitchMult = Math.pow(1.06, Math.min(6, Math.max(0, combo - 1)));
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+          notes.forEach((freq, idx) => {
+            const t = now + idx * 0.055;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq * pitchMult, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.11, t + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.52);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.55);
+          });
+        }
+        playReveal() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [783.99, 1174.66].forEach((freq, idx) => {
+            const t = now + idx * 0.05;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.075, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.26);
+          });
+        }
+        playIceShatter() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [1320, 1760, 2093].forEach((freq, idx) => {
+            const t = now + idx * 0.032;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.6, t + 0.14);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.09, t + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.19);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.21);
+          });
+        }
+        playUndo() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.14);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.09, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }
+        playExtraTube() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [440, 587.33, 880].forEach((freq, i) => {
+            const t = now + i * 0.07;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.09, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.36);
+          });
+        }
+        playWin() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98]; // Cmaj9
+          notes.forEach((freq, idx) => {
+            const t = now + idx * 0.085;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.11, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0007, t + 0.85);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.9);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      function haptic(pattern) {
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+      }
+
+      const BOTTLES = [
+        { id: 'classic', name: 'Klasik Tüp',    req: 0,   desc: 'Ücretsiz' },
+        { id: 'potion',  name: 'İksir Şişesi',  req: 60,  desc: '60 ★' },
+        { id: 'carafe',  name: 'Kristal Karaf', req: 150, desc: '150 ★' },
+        { id: 'perfume', name: 'Parfüm Şişesi', req: 270, desc: '270 ★' }
+      ];
+      const THEMES = [
+        { id: 'dark',   name: 'Gece',        req: 0,   swatch: 'linear-gradient(135deg,#0a1020,#1c193a)' },
+        { id: 'light',  name: 'Gündüz',      req: 0,   swatch: 'linear-gradient(135deg,#edf2f9,#e7e3f7)' },
+        { id: 'sunset', name: 'Gün Batımı',  req: 30,  swatch: 'linear-gradient(135deg,#2d1230,#b44b38)' },
+        { id: 'zen',    name: 'Zen Bahçesi', req: 105, swatch: 'linear-gradient(135deg,#0a1f1c,#1c4e43)' },
+        { id: 'frost',  name: 'Kış / Buzul', req: 210, swatch: 'linear-gradient(135deg,#0c1f33,#204e74)' }
+      ];
+      function getTotalStars() {
+        return Object.values(save.stars || {}).reduce((a, b) => a + (b || 0), 0);
+      }
+
+      // --- Persistence ---
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          unlockedLevel: 1,
+          currentLevel: 1,
+          stars: {},
+          bestMoves: {},
+          cleanSolves: {},
+          bestCleanMoves: {},
+          theme: 'dark',
+          muted: false,
+          symbols: false
+        };
+      }
+      function persistSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+        } catch (e) {}
+      }
+
+      const save = loadSave();
+      if (!save.cleanSolves) save.cleanSolves = {};
+      if (!save.bestCleanMoves) save.bestCleanMoves = {};
+      if (!save.bottleShape) save.bottleShape = 'classic';
+      if (!save.lang) save.lang = detectDefaultLang();
+      function L() { return I18N[save.lang === 'tr' ? 'tr' : 'en']; }
+      if (!save.playerName) save.playerName = L().defaultPlayer;
+
+      // --- Level Utilities (Verified + Endless Procedural) ---
+      function seededRand(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function cloneTubes(tubes) {
+        return tubes.map(t => t.slice());
+      }
+
+      function isTubeComplete(t) {
+        return t.length === CAP && t.every(c => c === t[0]);
+      }
+
+      function isStateSolved(tubes) {
+        for (const t of tubes) {
+          if (t.length === 0) continue;
+          if (!isTubeComplete(t)) return false;
+        }
+        return true;
+      }
+
+      function getTopRun(t) {
+        if (!t.length) return { color: -1, count: 0 };
+        const color = t[t.length - 1];
+        let count = 0;
+        for (let i = t.length - 1; i >= 0 && t[i] === color; i--) count++;
+        return { color, count };
+      }
+
+      function canPour(tubes, from, to) {
+        if (from === to) return 0;
+        const src = tubes[from];
+        const dst = tubes[to];
+        if (!src || !dst || src.length === 0 || dst.length >= CAP) return 0;
+        if (state.lockedReqs && (state.lockedReqs[from] > 0 || state.lockedReqs[to] > 0)) return 0;
+        const { color, count } = getTopRun(src);
+        if (dst.length === 0) return count;
+        if (dst[dst.length - 1] !== color) return 0;
+        return Math.min(count, CAP - dst.length);
+      }
+
+      function canonState(tubes) {
+        return tubes.map(t => t.join(',')).sort().join('|');
+      }
+
+      function getUsefulMoves(tubes) {
+        const moves = [];
+        for (let i = 0; i < tubes.length; i++) {
+          const src = tubes[i];
+          if (!src.length || isTubeComplete(src)) continue;
+          const { color, count } = getTopRun(src);
+          const isMono = count === src.length;
+          let emptyUsed = false;
+          for (let j = 0; j < tubes.length; j++) {
+            if (i === j) continue;
+            const dst = tubes[j];
+            if (dst.length >= CAP) continue;
+            if (dst.length === 0) {
+              if (isMono || emptyUsed) continue;
+              emptyUsed = true;
+              moves.push({ from: i, to: j, amount: count, score: 2 + (isMono ? 0 : 3) });
+            } else if (dst[dst.length - 1] === color) {
+              const amt = Math.min(count, CAP - dst.length);
+              const dstMono = dst.every(c => c === color);
+              let score = 12;
+              if (dstMono && dst.length + amt === CAP) score += 35;
+              else if (dstMono) score += 8;
+              if (count === amt) score += 6;
+              moves.push({ from: i, to: j, amount: amt, score });
+            }
+          }
+        }
+        return moves;
+      }
+
+      function findHintMove(tubes) {
+        const moves = getUsefulMoves(tubes);
+        if (!moves.length) {
+          // Check even non-useful moves just in case
+          for (let i = 0; i < tubes.length; i++) {
+            for (let j = 0; j < tubes.length; j++) {
+              if (canPour(tubes, i, j) > 0) return { from: i, to: j };
+            }
+          }
+          return null;
+        }
+        // Quick bounded DFS to pick a move that leads toward completion
+        const startC = canonState(tubes);
+        const seen = new Set([startC]);
+        const stack = [{ state: cloneTubes(tubes), first: null, depth: 0 }];
+        let nodes = 0;
+        const maxNodes = 4500;
+        while (stack.length && nodes < maxNodes) {
+          const { state, first, depth } = stack.pop();
+          nodes++;
+          const mvs = getUsefulMoves(state).sort((a, b) => a.score - b.score);
+          for (const mv of mvs) {
+            const ns = cloneTubes(state);
+            for (let k = 0; k < mv.amount; k++) ns[mv.to].push(ns[mv.from].pop());
+            const topMove = first || { from: mv.from, to: mv.to };
+            if (isStateSolved(ns)) return topMove;
+            const c = canonState(ns);
+            if (!seen.has(c) && depth < 50) {
+              seen.add(c);
+              stack.push({ state: ns, first: topMove, depth: depth + 1 });
+            }
+          }
+        }
+        // Fallback: highest heuristic score move
+        moves.sort((a, b) => b.score - a.score);
+        return { from: moves[0].from, to: moves[0].to };
+      }
+
+      function hasAnyValidMove(tubes) {
+        for (let i = 0; i < tubes.length; i++) {
+          if (!tubes[i].length || isTubeComplete(tubes[i])) continue;
+          const { color, count } = getTopRun(tubes[i]);
+          const isMono = count === tubes[i].length;
+          for (let j = 0; j < tubes.length; j++) {
+            if (i === j) continue;
+            if (tubes[j].length === 0) {
+              if (!isMono) return true;
+            } else if (tubes[j].length < CAP && tubes[j][tubes[j].length - 1] === color) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function getLevelData(levelNum) {
+        if (levelNum <= VERIFIED_LEVELS.length) {
+          const lv = VERIFIED_LEVELS[levelNum - 1];
+          return {
+            colors: lv.colors,
+            tubes: cloneTubes(lv.tubes),
+            par: lv.par
+          };
+        }
+        // Procedural endless solvable level generator for 19+
+        const colors = Math.min(10, 7 + Math.floor((levelNum - 18) / 3) % 4);
+        const rng = seededRand(levelNum * 7919 + 42);
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const pool = [];
+          for (let c = 0; c < colors; c++) {
+            for (let k = 0; k < CAP; k++) pool.push(c);
+          }
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          const tubes = [];
+          for (let i = 0; i < colors; i++) {
+            tubes.push(pool.slice(i * CAP, (i + 1) * CAP));
+          }
+          if (tubes.some(t => isTubeComplete(t))) continue;
+          tubes.push([], []);
+          if (findHintMove(tubes)) {
+            return { colors, tubes, par: colors * 4 };
+          }
+        }
+        // Safe fallback using wrapped verified level
+        const fb = VERIFIED_LEVELS[(levelNum - 1) % VERIFIED_LEVELS.length];
+        return { colors: fb.colors, tubes: cloneTubes(fb.tubes), par: fb.par };
+      }
+
+      // --- Canvas & Game State ---
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageEl = document.getElementById('stage');
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let viewW = 800;
+      let viewH = 500;
+
+      const state = {
+        level: save.currentLevel || 1,
+        par: 15,
+        tubes: [],
+        hiddenCounts: [],
+        lockedReqs: [],
+        comboCount: 0,
+        lastCompleteMove: -99,
+        history: [],
+        moves: 0,
+        undosLeft: 1,
+        hintsLeft: 1,
+        extraTubesLeft: 1,
+        extraTubesAdded: 0,
+        selected: -1,
+        hint: null, // { from, to, timer }
+        won: false,
+        usedJoker: false,
+        lastWinNewRecord: false,
+        lastActionTime: performance.now(),
+        firstMoveDone: false
+      };
+
+      // Visual animation state per tube
+      let tubeVis = []; // { x, y, targetX, targetY, w, h, lift, shake, wave, waveVel, completeGlow, corkY, corkAlpha, scaleIn }
+      let activePour = null; // { from, to, color, amount, phase, t, startX, startY, pourX, pourY, dir, pouredCount, prevSrcLen, prevDstLen }
+      let particles = [];
+      let confetti = [];
+      let bubbles = [];
+      let bokeh = [];
+      let screenShake = 0;
+      let pendingTimer = null;
+      let animId = null;
+      let lastFrame = performance.now();
+
+      function syncTubeVis(snap = false) {
+        const count = state.tubes.length;
+        const padX = Math.max(16, viewW * 0.04);
+        const padTop = Math.max(44, viewH * 0.11);
+        const padBot = Math.max(24, viewH * 0.06);
+        const availW = Math.max(220, viewW - padX * 2);
+        const availH = Math.max(220, viewH - padTop - padBot);
+
+        // Choose 1 or 2 rows nicely
+        let rows = 1;
+        if (count > 6 || (count > 5 && viewW < 620)) rows = 2;
+        const rowCounts = rows === 1 ? [count] : [Math.ceil(count / 2), Math.floor(count / 2)];
+        const maxPerRow = Math.max(...rowCounts);
+
+        const gapXRatio = 0.34;
+        const maxTubeWByWidth = availW / (maxPerRow + (maxPerRow - 1) * gapXRatio);
+        const rowGapRatio = 0.32;
+        const tubeHeightFactor = 3.1; // h / w
+        const maxTubeWByHeight = availH / (rows * tubeHeightFactor + (rows - 1) * rowGapRatio * tubeHeightFactor);
+
+        const w = Math.max(30, Math.min(76, maxTubeWByWidth, maxTubeWByHeight));
+        const h = w * tubeHeightFactor;
+        const gapX = Math.max(8, w * gapXRatio);
+        const gapY = Math.max(30, h * 0.28);
+
+        const totalGridH = rows * h + (rows - 1) * gapY;
+        const startY = padTop + (availH - totalGridH) * 0.52;
+
+        while (tubeVis.length < count) {
+          tubeVis.push({
+            x: viewW * 0.5,
+            y: startY + h,
+            targetX: 0,
+            targetY: 0,
+            w,
+            h,
+            lift: 0,
+            shake: 0,
+            wave: 0,
+            waveVel: 0,
+            completeGlow: 0,
+            corkProgress: 0,
+            flareProgress: 0,
+            scaleIn: 0
+          });
+        }
+        if (tubeVis.length > count) tubeVis.length = count;
+
+        let idx = 0;
+        for (let r = 0; r < rows; r++) {
+          const rc = rowCounts[r];
+          const rowW = rc * w + (rc - 1) * gapX;
+          const startX = (viewW - rowW) * 0.5;
+          const y = startY + r * (h + gapY);
+          for (let c = 0; c < rc; c++) {
+            const tv = tubeVis[idx];
+            tv.targetX = startX + c * (w + gapX) + w * 0.5;
+            tv.targetY = y + h * 0.5;
+            tv.w = w;
+            tv.h = h;
+            if (snap) {
+              tv.x = tv.targetX;
+              tv.y = tv.targetY;
+              tv.scaleIn = 1;
+              if (isTubeComplete(state.tubes[idx])) {
+                tv.corkProgress = 1;
+              }
+            }
+            idx++;
+          }
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = stageEl.getBoundingClientRect();
+        viewW = Math.max(240, rect.width);
+        viewH = Math.max(220, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        syncTubeVis(true);
+      }
+
+      function calcStars(moves, par) {
+        if (moves <= par + 2) return 3;
+        if (moves <= par + 8) return 2;
+        return 1;
+      }
+
+      function applyLanguageUI() {
+        const t = L();
+        document.documentElement.lang = save.lang === 'tr' ? 'tr' : 'en';
+        document.title = t.pageTitle;
+        document.getElementById('langBtn').textContent = save.lang === 'tr' ? 'TR' : 'EN';
+        document.getElementById('movesWord').textContent = t.moves;
+        document.getElementById('hintBanner').textContent = t.onboarding;
+        document.getElementById('stuckText').textContent = t.stuck;
+        document.getElementById('stuckRestartBtn').textContent = t.restart;
+        document.getElementById('lblUndo').textContent = t.undo;
+        document.getElementById('lblRestart').textContent = t.restart;
+        document.getElementById('lblHint').textContent = t.hint;
+        document.getElementById('lblTube').textContent = t.extraTube;
+        document.getElementById('levelModalTitle').textContent = t.levelsTitle;
+        document.getElementById('shopModalTitle').textContent = t.collectionTitle;
+        document.getElementById('shopSecBottles').textContent = t.bottleShapes;
+        document.getElementById('shopSecThemes').textContent = t.bgThemes;
+        document.getElementById('statsModalTitle').textContent = t.recordsTitle;
+        document.getElementById('tabStatsBtn').textContent = t.tabOverview;
+        document.getElementById('tabRecordsBtn').textContent = t.tabRecords;
+        document.getElementById('statLblCompleted').textContent = t.completed;
+        document.getElementById('statLblStars').textContent = t.totalStars;
+        document.getElementById('statLblClean').textContent = t.cleanBadges;
+        document.getElementById('statLblTotalMoves').textContent = t.totalBestMoves;
+        document.getElementById('statLblProgress').textContent = t.progress100;
+        document.getElementById('statLocalNote').textContent = t.localNote;
+        document.getElementById('filterAllBtn').textContent = t.filterAll;
+        document.getElementById('filterCleanBtn').textContent = t.filterClean;
+        document.getElementById('playerNameInput').placeholder = t.namePlaceholder;
+        document.getElementById('saveNameBtn').textContent = t.save;
+        document.getElementById('winLblMoves').textContent = t.moves;
+        document.getElementById('winLblPar').textContent = t.target;
+        document.getElementById('winLblBest').textContent = t.best;
+        document.getElementById('winReplayBtn').textContent = t.replay;
+        document.getElementById('adModalTitle').textContent = t.adTitle;
+        document.getElementById('adTagText').textContent = t.adTag;
+        document.getElementById('adDescText').textContent = t.adDesc;
+        document.getElementById('adCancelBtn').textContent = t.adCancel;
+        updateHUD();
+        if (document.getElementById('shopModal').classList.contains('open')) renderShopModal();
+        if (document.getElementById('statsModal').classList.contains('open')) renderStatsModal();
+      }
+
+      function updateHUD() {
+        document.getElementById('levelLabel').textContent = `${L().levelPrefix} ${state.level}`;
+        document.getElementById('movesVal').textContent = state.moves;
+
+        const liveStarCount = calcStars(state.moves, state.par);
+        const liveStarsEl = document.getElementById('liveStars');
+        liveStarsEl.innerHTML = [1, 2, 3]
+          .map(i => `<span class="${i <= liveStarCount ? 'star-on' : 'star-off'}">★</span>`)
+          .join('');
+
+        const undoBtn = document.getElementById('undoBtn');
+        const undoBadge = document.getElementById('undoBadge');
+        if (state.undosLeft > 0) {
+          undoBadge.textContent = state.undosLeft;
+          undoBadge.className = 'badge';
+        } else {
+          undoBadge.textContent = '▶';
+          undoBadge.className = 'badge ad';
+        }
+        undoBtn.disabled = state.history.length === 0 || state.won || !!activePour;
+
+        const hintBtn = document.getElementById('hintBtn');
+        const hintBadge = document.getElementById('hintBadge');
+        if (state.hintsLeft > 0) {
+          hintBadge.textContent = state.hintsLeft;
+          hintBadge.className = 'badge';
+        } else {
+          hintBadge.textContent = '▶';
+          hintBadge.className = 'badge ad';
+        }
+        hintBtn.disabled = state.won || !!activePour;
+
+        const extraBtn = document.getElementById('extraTubeBtn');
+        const extraBadge = document.getElementById('extraTubeBadge');
+        if (state.extraTubesLeft > 0) {
+          extraBadge.textContent = state.extraTubesLeft;
+          extraBadge.className = 'badge gold';
+        } else {
+          extraBadge.textContent = '▶';
+          extraBadge.className = 'badge ad';
+        }
+        extraBtn.disabled = state.won || !!activePour;
+
+        document.getElementById('restartBtn').disabled = !!activePour;
+
+        // Hint banner
+        const banner = document.getElementById('hintBanner');
+        if (state.level === 1 && !state.firstMoveDone && !state.won) {
+          banner.classList.add('visible');
+        } else {
+          banner.classList.remove('visible');
+        }
+
+        // Stuck detection banner
+        const stuck = !state.won && !activePour && !hasAnyValidMove(state.tubes);
+        document.getElementById('stuckBanner').classList.toggle('visible', stuck);
+        document.getElementById('stuckUndoBtn').disabled = state.history.length === 0;
+        document.getElementById('stuckTubeBtn').disabled = false;
+        document.getElementById('stuckUndoBtn').textContent = state.undosLeft > 0 ? L().undo : `${L().undo} (▶)`;
+        document.getElementById('stuckTubeBtn').textContent = state.extraTubesLeft > 0 ? L().extraTube : `${L().extraTube} (▶)`;
+      }
+
+      function loadLevel(num) {
+        if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+        activePour = null;
+        particles = [];
+        confetti = [];
+        bubbles = [];
+
+        const clamped = Math.max(1, Math.min(TOTAL_LEVELS, num));
+        state.level = clamped;
+        save.currentLevel = clamped;
+        persistSave();
+
+        const data = getLevelData(clamped);
+        state.par = data.par;
+        state.tubes = data.tubes;
+        state.comboCount = 0;
+        state.lastCompleteMove = -99;
+        // Mystery '?' liquid layers from level 21 onward
+        state.hiddenCounts = state.tubes.map((t, idx) => {
+          if (clamped < 21 || t.length < 3) return 0;
+          const hiddenSlots = clamped >= 55 ? Math.min(2, t.length - 1) : 1;
+          return (idx % 2 === 0 || clamped >= 35) ? hiddenSlots : 0;
+        });
+        // Locked / iced empty tube on milestone levels (15, 25, 35...)
+        state.lockedReqs = state.tubes.map(() => 0);
+        if (clamped >= 15 && clamped % 10 === 5) {
+          const emptyIdx = state.tubes.findIndex(t => t.length === 0);
+          if (emptyIdx !== -1) {
+            state.lockedReqs[emptyIdx] = clamped >= 45 ? 2 : 1;
+          }
+        }
+        state.history = [];
+        state.moves = 0;
+        state.undosLeft = 1;
+        state.hintsLeft = 1;
+        state.extraTubesLeft = 1;
+        state.extraTubesAdded = 0;
+        state.selected = -1;
+        state.hint = null;
+        state.won = false;
+        state.usedJoker = false;
+        state.lastWinNewRecord = false;
+        state.firstMoveDone = false;
+        state.lastActionTime = performance.now();
+
+        tubeVis = [];
+        syncTubeVis(true);
+        tubeVis.forEach((tv, i) => {
+          tv.scaleIn = 0.01;
+          tv.completeGlow = 0;
+          tv.corkProgress = 0;
+        });
+
+        closeModal('winModal');
+        closeModal('levelModal');
+        updateHUD();
+      }
+
+      // --- Effects ---
+      function spawnSparkles(x, y, colorHex, count = 18) {
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI * 0.9 + Math.random() * Math.PI * 0.8;
+          const spd = 70 + Math.random() * 190;
+          particles.push({
+            x: x + (Math.random() - 0.5) * 26,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 35,
+            size: 3 + Math.random() * 4.5,
+            color: i % 3 === 0 ? '#ffffff' : colorHex,
+            life: 0,
+            maxLife: 0.55 + Math.random() * 0.45
+          });
+        }
+      }
+
+      function spawnSplash(x, y, colorHex, count = 6) {
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
+          const spd = 45 + Math.random() * 95;
+          particles.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 2 + Math.random() * 2.8,
+            color: colorHex,
+            life: 0,
+            maxLife: 0.35 + Math.random() * 0.25
+          });
+        }
+      }
+
+      function spawnConfetti() {
+        const colors = ['#f43f5e', '#38bdf8', '#34d399', '#fbbf24', '#c084fc', '#fb7185', '#f97316'];
+        for (let i = 0; i < 110; i++) {
+          confetti.push({
+            x: viewW * 0.5 + (Math.random() - 0.5) * viewW * 0.4,
+            y: viewH * 0.28 + (Math.random() - 0.5) * 40,
+            vx: (Math.random() - 0.5) * 520,
+            vy: -180 - Math.random() * 320,
+            w: 7 + Math.random() * 6,
+            h: 4 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 10,
+            color: colors[i % colors.length],
+            life: 0,
+            maxLife: 2.2 + Math.random() * 1.1
+          });
+        }
+      }
+
+      function spawnBubble(tubeIdx) {
+        const tv = tubeVis[tubeIdx];
+        const t = state.tubes[tubeIdx];
+        if (!tv || !t || !t.length) return;
+        const fillH = (tv.h * 0.86) * (t.length / CAP);
+        const innerW = tv.w - 14;
+        bubbles.push({
+          tubeIdx,
+          rx: (Math.random() - 0.5) * innerW * 0.72,
+          yOff: Math.random() * fillH * 0.85,
+          r: 1.4 + Math.random() * 2.2,
+          speed: 22 + Math.random() * 28,
+          life: 0,
+          maxLife: 0.7 + Math.random() * 0.8
+        });
+      }
+
+      // --- Interaction ---
+      function hitTestTube(px, py) {
+        for (let i = tubeVis.length - 1; i >= 0; i--) {
+          const tv = tubeVis[i];
+          const halfW = tv.w * 0.58;
+          const halfH = tv.h * 0.55;
+          const cy = tv.y - tv.lift;
+          if (px >= tv.x - halfW && px <= tv.x + halfW && py >= cy - halfH && py <= cy + halfH) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      function handleTubeTap(idx) {
+        sound.unlock();
+        if (state.won || activePour) return;
+        state.lastActionTime = performance.now();
+        document.getElementById('hintBtn').classList.remove('pulse');
+
+        if (idx === -1) {
+          if (state.selected !== -1) {
+            state.selected = -1;
+            sound.playDeselect();
+          }
+          return;
+        }
+
+        // First tap selects non-empty non-complete tube
+        if (state.selected === -1) {
+          const t = state.tubes[idx];
+          if ((state.lockedReqs[idx] || 0) > 0 || !t.length || isTubeComplete(t)) {
+            tubeVis[idx].shake = 1;
+            sound.playInvalid();
+            haptic([20, 30, 20]);
+            return;
+          }
+          state.selected = idx;
+          state.hint = null;
+          sound.playSelect();
+          haptic(10);
+          return;
+        }
+
+        // Tap same tube to deselect
+        if (state.selected === idx) {
+          state.selected = -1;
+          sound.playDeselect();
+          return;
+        }
+
+        // Attempt pour from selected -> idx
+        const from = state.selected;
+        const to = idx;
+        const amount = canPour(state.tubes, from, to);
+
+        if (amount <= 0) {
+          // If tapped tube is non-empty and not complete, switch selection smoothly!
+          if (state.tubes[to].length > 0 && !isTubeComplete(state.tubes[to])) {
+            state.selected = to;
+            sound.playSelect();
+          } else {
+            tubeVis[from].shake = 1;
+            sound.playInvalid();
+            state.selected = -1;
+          }
+          return;
+        }
+
+        startPour(from, to, amount);
+      }
+
+      function startPour(from, to, amount) {
+        const src = state.tubes[from];
+        const dst = state.tubes[to];
+        const color = src[src.length - 1];
+
+        // Save undo snapshot
+        state.history.push({
+          tubes: cloneTubes(state.tubes),
+          hiddenCounts: state.hiddenCounts.slice(),
+          lockedReqs: state.lockedReqs.slice(),
+          moves: state.moves
+        });
+
+        state.selected = -1;
+        state.hint = null;
+        state.firstMoveDone = true;
+
+        const tvF = tubeVis[from];
+        const tvT = tubeVis[to];
+        // Determine side to pour from (left side if source is left of dest, else right)
+        const dir = tvF.targetX <= tvT.targetX ? 1 : -1;
+        const pourX = tvT.targetX - dir * (tvT.w * 0.62 + 12);
+        const pourY = tvT.targetY - tvT.h * 0.88;
+
+        activePour = {
+          from,
+          to,
+          color,
+          amount,
+          phase: 'move', // move -> pour -> return
+          t: 0,
+          moveDur: 0.2,
+          pourDur: 0.26 + amount * 0.14,
+          retDur: 0.2,
+          startX: tvF.x,
+          startY: tvF.y - tvF.lift,
+          pourX,
+          pourY,
+          dir,
+          prevSrcLen: src.length,
+          prevDstLen: dst.length,
+          applied: false,
+          splashTimer: 0
+        };
+
+        // Keep rendering state intact until pour starts/finishes
+        updateHUD();
+      }
+
+      function finishPour() {
+        const p = activePour;
+        activePour = null;
+        state.moves++;
+
+        // Reveal newly exposed mystery '?' segment(s) in source tube
+        const srcLen = state.tubes[p.from].length;
+        if (state.hiddenCounts[p.from] > 0 && state.hiddenCounts[p.from] >= srcLen) {
+          state.hiddenCounts[p.from] = Math.max(0, srcLen - 1);
+          const tvS = tubeVis[p.from];
+          if (tvS) {
+            spawnSparkles(tvS.targetX, tvS.targetY, '#e2e8f0', 10);
+          }
+          sound.playReveal();
+        }
+
+        const dst = state.tubes[p.to];
+        if (isTubeComplete(dst)) {
+          const tv = tubeVis[p.to];
+          tv.completeGlow = 1;
+          tv.flareProgress = 1;
+          screenShake = 6;
+          // Combo escalation if another tube completed within 3 moves
+          if (state.moves - state.lastCompleteMove <= 3) {
+            state.comboCount++;
+          } else {
+            state.comboCount = 1;
+          }
+          state.lastCompleteMove = state.moves;
+          sound.playTubeComplete(state.comboCount);
+          haptic([25, 45, 35]);
+          spawnSparkles(tv.targetX, tv.targetY - tv.h * 0.45, PALETTE[dst[0]].top, 26);
+
+          // Progress locked / iced tubes!
+          let unlockedAny = false;
+          for (let li = 0; li < state.lockedReqs.length; li++) {
+            if (state.lockedReqs[li] > 0) {
+              state.lockedReqs[li]--;
+              const ltv = tubeVis[li];
+              if (ltv) {
+                spawnSparkles(ltv.targetX, ltv.targetY, '#bae6fd', 18);
+                ltv.shake = 0.85;
+              }
+              if (state.lockedReqs[li] === 0) unlockedAny = true;
+            }
+          }
+          if (unlockedAny) {
+            sound.playIceShatter();
+            haptic([35, 30, 55]);
+            screenShake = 8;
+          }
+        }
+
+        if (isStateSolved(state.tubes)) {
+          state.won = true;
+          const stars = calcStars(state.moves, state.par);
+          const prevStars = save.stars[state.level] || 0;
+          if (stars > prevStars) save.stars[state.level] = stars;
+          const prevBest = save.bestMoves[state.level];
+          state.lastWinNewRecord = !!prevBest && state.moves < prevBest;
+          if (!prevBest || state.moves < prevBest) save.bestMoves[state.level] = state.moves;
+          if (!state.usedJoker) {
+            save.cleanSolves[state.level] = true;
+            const prevClean = save.bestCleanMoves[state.level];
+            if (!prevClean || state.moves < prevClean) save.bestCleanMoves[state.level] = state.moves;
+          }
+          if (state.level < TOTAL_LEVELS && state.level + 1 > save.unlockedLevel) save.unlockedLevel = state.level + 1;
+          persistSave();
+
+          spawnConfetti();
+          sound.playWin();
+          haptic([30, 50, 30, 50, 65]);
+
+          pendingTimer = setTimeout(() => showWinModal(stars), 680);
+        }
+
+        updateHUD();
+      }
+
+      // --- Rewarded Ad Simulation ---
+      let adInterval = null;
+      let adTargetReward = null; // 'undo' | 'hint' | 'tube'
+      const AD_DURATION_SEC = 5;
+
+      function openAdModal(rewardType) {
+        if (adInterval) { clearInterval(adInterval); adInterval = null; }
+        adTargetReward = rewardType;
+        const t = L();
+        const titles = {
+          undo: t.rewardUndo,
+          hint: t.rewardHint,
+          tube: t.rewardTube
+        };
+        document.getElementById('adRewardTitle').textContent = titles[rewardType] || t.rewardUndo;
+        const claimBtn = document.getElementById('adClaimBtn');
+        const fillEl = document.getElementById('adProgressFill');
+        const cdEl = document.getElementById('adCountdown');
+        claimBtn.disabled = true;
+        claimBtn.textContent = t.adWait;
+        fillEl.style.width = '0%';
+        cdEl.textContent = `${AD_DURATION_SEC} ${t.secUnit}`;
+
+        openModal('adModal');
+        const started = performance.now();
+        adInterval = setInterval(() => {
+          const elapsed = (performance.now() - started) / 1000;
+          const pct = Math.min(100, (elapsed / AD_DURATION_SEC) * 100);
+          const rem = Math.max(0, Math.ceil(AD_DURATION_SEC - elapsed));
+          fillEl.style.width = `${pct}%`;
+          cdEl.textContent = rem > 0 ? `${rem} ${L().secUnit}` : L().adReady;
+          if (elapsed >= AD_DURATION_SEC) {
+            clearInterval(adInterval);
+            adInterval = null;
+            claimBtn.disabled = false;
+            claimBtn.textContent = L().adClaim;
+            sound.playExtraTube();
+          }
+        }, 80);
+      }
+
+      function closeAdModal() {
+        if (adInterval) { clearInterval(adInterval); adInterval = null; }
+        adTargetReward = null;
+        closeModal('adModal');
+      }
+
+      function claimAdReward() {
+        if (!adTargetReward) return;
+        const r = adTargetReward;
+        closeAdModal();
+        if (r === 'undo') {
+          state.undosLeft += 1;
+          updateHUD();
+          undoMove();
+        } else if (r === 'hint') {
+          state.hintsLeft += 1;
+          updateHUD();
+          showHint();
+        } else if (r === 'tube') {
+          state.extraTubesLeft += 1;
+          updateHUD();
+          addExtraTube();
+        }
+      }
+
+      function undoMove() {
+        sound.unlock();
+        if (state.history.length === 0 || state.won || activePour) return;
+        if (state.undosLeft <= 0) {
+          openAdModal('undo');
+          return;
+        }
+        const snap = state.history.pop();
+        state.tubes = snap.tubes;
+        if (snap.hiddenCounts) state.hiddenCounts = snap.hiddenCounts;
+        if (snap.lockedReqs) state.lockedReqs = snap.lockedReqs;
+        state.moves = snap.moves;
+        state.undosLeft--;
+        state.usedJoker = true;
+        state.selected = -1;
+        state.hint = null;
+        tubeVis.forEach((tv, i) => {
+          tv.corkProgress = isTubeComplete(state.tubes[i]) ? 1 : 0;
+        });
+        sound.playUndo();
+        updateHUD();
+      }
+
+      function addExtraTube() {
+        sound.unlock();
+        if (state.won || activePour) return;
+        if (state.extraTubesLeft <= 0) {
+          openAdModal('tube');
+          return;
+        }
+        state.extraTubesLeft--;
+        state.extraTubesAdded++;
+        state.usedJoker = true;
+        state.tubes.push([]);
+        state.hiddenCounts.push(0);
+        state.lockedReqs.push(0);
+        syncTubeVis(false);
+        tubeVis[tubeVis.length - 1].scaleIn = 0.05;
+        state.selected = -1;
+        state.hint = null;
+        sound.playExtraTube();
+        updateHUD();
+      }
+
+      function showHint() {
+        sound.unlock();
+        if (state.won || activePour) return;
+        document.getElementById('hintBtn').classList.remove('pulse');
+        if (state.hintsLeft <= 0) {
+          openAdModal('hint');
+          return;
+        }
+        const mv = findHintMove(state.tubes);
+        if (!mv) {
+          sound.playInvalid();
+          return;
+        }
+        state.hintsLeft--;
+        state.usedJoker = true;
+        state.selected = -1;
+        state.hint = { from: mv.from, to: mv.to, timer: 4.0 };
+        sound.playSelect();
+        updateHUD();
+      }
+
+      function showWinModal(stars) {
+        const t = L();
+        document.getElementById('winSubtitle').textContent = state.level >= TOTAL_LEVELS
+          ? t.allDone
+          : t.levelDone(state.level, TOTAL_LEVELS);
+        document.getElementById('winNextBtn').textContent = state.level >= TOTAL_LEVELS ? t.playAgain : t.nextLevel;
+        document.getElementById('winMoves').textContent = state.moves;
+        document.getElementById('winPar').textContent = state.par;
+        document.getElementById('winBest').textContent = save.bestMoves[state.level] || state.moves;
+        document.getElementById('winTitle').textContent = t.winTitles[stars - 1] || t.winTitles[2];
+
+        const winBadgesEl = document.getElementById('winBadges');
+        let badgesHtml = '';
+        if (!state.usedJoker) {
+          badgesHtml += `<span class="clean-chip">${t.cleanSolve}</span>`;
+        } else {
+          badgesHtml += `<span class="clean-chip muted">${t.jokerUsed}</span>`;
+        }
+        if (state.lastWinNewRecord) {
+          badgesHtml += `<span class="clean-chip record">${t.newRecord}</span>`;
+        }
+        winBadgesEl.innerHTML = badgesHtml;
+
+        const winStars = document.getElementById('winStars');
+        winStars.innerHTML = [1, 2, 3]
+          .map(i => `<span class="${i <= stars ? 'on' : 'off'}">★</span>`)
+          .join('');
+
+        openModal('winModal');
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function renderLevelGrid() {
+        const grid = document.getElementById('levelGrid');
+        const cap = TOTAL_LEVELS;
+        let html = '';
+        for (let i = 1; i <= cap; i++) {
+          const unlocked = i <= save.unlockedLevel;
+          const isCurr = i === state.level;
+          const st = save.stars[i] || 0;
+          const starStr = unlocked
+            ? [1, 2, 3].map(k => `<span class="${k <= st ? 'star-on' : 'star-off'}">★</span>`).join('')
+            : '🔒';
+          html += `<button class="lvl-cell${isCurr ? ' current' : ''}${!unlocked ? ' locked' : ''}" data-lvl="${i}" ${!unlocked ? 'disabled' : ''}>
+            <span>${i}</span>
+            <span class="mini-stars">${starStr}</span>
+          </button>`;
+        }
+        grid.innerHTML = html;
+        grid.querySelectorAll('.lvl-cell:not(:disabled)').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sound.unlock();
+            sound.playSelect();
+            loadLevel(parseInt(btn.dataset.lvl, 10));
+          });
+        });
+      }
+
+      // --- Drawing Helpers ---
+      function drawRoundedTubePath(x, y, w, h) {
+        const shape = save.bottleShape || 'classic';
+        const half = w * 0.5;
+        const top = y - h * 0.5;
+        const bot = y + h * 0.5;
+        ctx.beginPath();
+        if (shape === 'potion') {
+          // Tapered neck + plump rounded flask belly
+          const neckW = half * 0.56;
+          const neckBot = top + h * 0.28;
+          ctx.moveTo(x - neckW, top);
+          ctx.lineTo(x + neckW, top);
+          ctx.lineTo(x + neckW, neckBot);
+          ctx.bezierCurveTo(x + half * 1.15, neckBot + h * 0.14, x + half * 1.12, bot - h * 0.08, x, bot);
+          ctx.bezierCurveTo(x - half * 1.12, bot - h * 0.08, x - half * 1.15, neckBot + h * 0.14, x - neckW, neckBot);
+          ctx.closePath();
+        } else if (shape === 'carafe') {
+          // Faceted crystal decanter
+          const neckW = half * 0.62;
+          const shY = top + h * 0.26;
+          const ch = half * 0.28;
+          ctx.moveTo(x - neckW, top);
+          ctx.lineTo(x + neckW, top);
+          ctx.lineTo(x + half, shY);
+          ctx.lineTo(x + half, bot - ch);
+          ctx.lineTo(x + half - ch, bot);
+          ctx.lineTo(x - half + ch, bot);
+          ctx.lineTo(x - half, bot - ch);
+          ctx.lineTo(x - half, shY);
+          ctx.closePath();
+        } else if (shape === 'perfume') {
+          // Luxury chamfered square bottle
+          const r = Math.min(12, half * 0.42);
+          ctx.roundRect(x - half, top, w, h, [r * 0.55, r * 0.55, r, r]);
+        } else {
+          // Classic round-bottom test tube
+          const r = half;
+          ctx.moveTo(x - half, top);
+          ctx.lineTo(x + half, top);
+          ctx.lineTo(x + half, bot - r);
+          ctx.arc(x, bot - r, r, 0, Math.PI, false);
+          ctx.closePath();
+        }
+      }
+
+      function drawTube(idx, override) {
+        const tv = tubeVis[idx];
+        const t = state.tubes[idx];
+        if (!tv || !t) return;
+
+        const isLight = document.body.classList.contains('light');
+        const w = tv.w;
+        const h = tv.h;
+        const half = w * 0.5;
+        const innerPad = 4;
+        const innerW = w - innerPad * 2;
+        const innerH = h - innerPad * 1.6;
+        const slotH = (innerH * 0.86) / CAP;
+
+        const x = override ? override.x : tv.x + Math.sin(tv.shake * Math.PI * 6) * 7 * tv.shake;
+        const y = override ? override.y : tv.y - tv.lift;
+        const angle = override ? override.angle : 0;
+        const scale = tv.scaleIn;
+
+        const isSelected = state.selected === idx;
+        const isHintFrom = state.hint && state.hint.from === idx;
+        const isHintTo = state.hint && state.hint.to === idx;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.rotate(angle);
+
+        // Selection or Hint outer halo
+        if (isSelected || isHintFrom || isHintTo || tv.completeGlow > 0.02) {
+          ctx.save();
+          const pulse = 0.72 + Math.sin(performance.now() * 0.008) * 0.28;
+          drawRoundedTubePath(0, 0, w + 4, h + 4);
+          if (tv.completeGlow > 0.02) {
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 26 * tv.completeGlow;
+            ctx.strokeStyle = `rgba(251, 191, 36, ${tv.completeGlow * 0.9})`;
+          } else if (isHintFrom || isHintTo) {
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 22 * pulse;
+            ctx.strokeStyle = `rgba(251, 191, 36, ${0.85 * pulse})`;
+          } else {
+            ctx.shadowColor = isLight ? '#0284c7' : '#38bdf8';
+            ctx.shadowBlur = 20;
+            ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.7)' : 'rgba(56, 189, 248, 0.85)';
+          }
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Subtle glass back fill
+        ctx.save();
+        drawRoundedTubePath(0, 0, w, h);
+        ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.055)';
+        ctx.fill();
+
+        // Clip liquid inside inner tube
+        drawRoundedTubePath(0, 2, innerW, innerH);
+        ctx.clip();
+
+        // Determine visual layers (handles live drain/fill smoothly during pour!)
+        let layers = t;
+        let topScale = 1;
+        if (override && override.layers) {
+          layers = override.layers;
+          topScale = override.topScale !== undefined ? override.topScale : 1;
+        }
+
+        const botY = innerH * 0.5 + 2;
+        const count = layers.length;
+
+        // True gravity leveling: counter-rotate liquid surface slightly while tube tilts!
+        const gravCounter = angle !== 0 ? -angle * 0.42 : 0;
+        const hiddenCnt = (state.hiddenCounts && state.hiddenCounts[idx]) || 0;
+        ctx.save();
+        if (gravCounter !== 0) {
+          ctx.rotate(gravCounter);
+        }
+        const spanW = innerW + (gravCounter !== 0 ? 48 : 4);
+
+        for (let i = 0; i < count; i++) {
+          const colorIdx = layers[i];
+          const pal = PALETTE[colorIdx % PALETTE.length];
+          const isTopLayer = i === count - 1;
+          const isHidden = !isTopLayer && i < hiddenCnt && !override;
+          const layerH = isTopLayer ? slotH * topScale : slotH;
+          if (layerH <= 0.5) continue;
+
+          const segBot = botY - i * slotH;
+          const segTop = segBot - layerH;
+
+          if (isHidden) {
+            const hg = ctx.createLinearGradient(-spanW * 0.5, segTop, spanW * 0.5, segBot);
+            hg.addColorStop(0, '#475569');
+            hg.addColorStop(0.5, '#334155');
+            hg.addColorStop(1, '#1e293b');
+            ctx.fillStyle = hg;
+          } else {
+            const grad = ctx.createLinearGradient(-innerW * 0.5, segTop, innerW * 0.5, segBot);
+            grad.addColorStop(0, pal.top);
+            grad.addColorStop(0.52, pal.mid);
+            grad.addColorStop(1, pal.bot);
+            ctx.fillStyle = grad;
+          }
+
+          // Sloshing surface wave on top layer
+          const waveAmp = isTopLayer ? tv.wave * 6 : 0;
+          ctx.beginPath();
+          if (isTopLayer && Math.abs(waveAmp) > 0.25) {
+            ctx.moveTo(-spanW * 0.5, segTop);
+            ctx.quadraticCurveTo(-innerW * 0.25, segTop - waveAmp, 0, segTop + waveAmp * 0.35);
+            ctx.quadraticCurveTo(innerW * 0.25, segTop + waveAmp, spanW * 0.5, segTop - waveAmp * 0.3);
+          } else {
+            ctx.moveTo(-spanW * 0.5, segTop);
+            ctx.lineTo(spanW * 0.5, segTop);
+          }
+          ctx.lineTo(spanW * 0.5, segBot + 2);
+          ctx.lineTo(-spanW * 0.5, segBot + 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Glossy meniscus highlight on topmost liquid surface
+          if (isTopLayer) {
+            ctx.fillStyle = 'rgba(255,255,255,0.38)';
+            ctx.beginPath();
+            ctx.ellipse(0, segTop + 1.5, innerW * 0.44, 3.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Subtle separator line between different colors
+          if (i > 0 && (layers[i - 1] !== colorIdx || isHidden)) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-spanW * 0.5, segBot);
+            ctx.lineTo(spanW * 0.5, segBot);
+            ctx.stroke();
+          }
+
+          if (isHidden) {
+            ctx.fillStyle = 'rgba(241,245,249,0.9)';
+            ctx.font = `800 ${Math.round(Math.min(20, slotH * 0.48))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('?', 0, segTop + layerH * 0.52);
+          } else if (save.symbols && layerH > 14) {
+            ctx.fillStyle = 'rgba(255,255,255,0.88)';
+            ctx.font = `700 ${Math.round(Math.min(18, slotH * 0.42))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(pal.sym, 0, segTop + layerH * 0.52);
+          }
+        }
+        ctx.restore();
+
+        // Micro rising bubbles inside this tube
+        for (const b of bubbles) {
+          if (b.tubeIdx !== idx) continue;
+          const by = botY - b.yOff;
+          const alpha = 0.5 * (1 - b.life / b.maxLife);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(b.rx, by, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Glass specular reflections (left glossy streak + right faint rim)
+        ctx.save();
+        drawRoundedTubePath(0, 0, w, h);
+        ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.22)' : 'rgba(255, 255, 255, 0.36)';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Left vertical highlight
+        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.roundRect(-half + 6.5, -h * 0.42, 4.5, h * 0.62, 3);
+        ctx.fill();
+
+        // Right thin specular
+        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.12)';
+        ctx.beginPath();
+        ctx.roundRect(half - 8.5, -h * 0.38, 2.2, h * 0.52, 2);
+        ctx.fill();
+
+        // Lip rim at top of glass tube
+        ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.18)';
+        ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.25)' : 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-half - 3.5, -h * 0.5 - 5, w + 7, 10, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Gift-wrap transformation when tube is completed
+        if (tv.corkProgress > 0.01) {
+          const cp = Math.min(1, tv.corkProgress);
+          const wrapP = Math.min(1, cp / 0.52); // Phase 1: foil wrap rises
+          const ribP = Math.max(0, Math.min(1, (cp - 0.18) / 0.50)); // Phase 2: ribbons cross
+          const bowRaw = Math.max(0, Math.min(1, (cp - 0.55) / 0.45)); // Phase 3: bow pops
+          // Elastic easeOutBack for bow pop
+          const c1 = 1.70158, c3 = c1 + 1;
+          const bowScale = bowRaw <= 0 ? 0 : 1 + c3 * Math.pow(bowRaw - 1, 3) + c1 * Math.pow(bowRaw - 1, 2);
+
+          // Choose high-contrast satin ribbon palette (gold for most, champagne-rose for amber/lime)
+          const topColorIdx = t.length ? t[0] : 0;
+          const isWarmYellow = (topColorIdx === 3 || topColorIdx === 8);
+          const ribLight = isWarmYellow ? '#fff1f2' : '#fef08a';
+          const ribMid   = isWarmYellow ? '#fb7185' : '#f59e0b';
+          const ribDark  = isWarmYellow ? '#be123c' : '#b45309';
+
+          // Clip wrap & ribbons cleanly to the glass tube silhouette
+          ctx.save();
+          drawRoundedTubePath(0, 0, w, h);
+          ctx.clip();
+
+          // Phase 1: Glossy gift-foil shimmer sweeping up
+          const wrapTop = h * 0.5 - wrapP * h;
+          const foilGrad = ctx.createLinearGradient(-half, wrapTop, half, h * 0.5);
+          foilGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+          foilGrad.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+          foilGrad.addColorStop(1, 'rgba(255,255,255,0.22)');
+          ctx.fillStyle = foilGrad;
+          ctx.fillRect(-half, wrapTop, w, h * 0.5 - wrapTop + 4);
+
+          // Diagonal crinkle sheen stripes
+          if (wrapP > 0.25) {
+            ctx.save();
+            ctx.globalAlpha = 0.22 * wrapP;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(4, w * 0.12);
+            const shimmerShift = ((performance.now() * 0.03) % (h * 1.4)) - h * 0.7;
+            ctx.beginPath();
+            ctx.moveTo(-half - 10, -h * 0.2 + shimmerShift);
+            ctx.lineTo(half + 10, -h * 0.55 + shimmerShift);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Phase 2: Satin cross ribbons
+          if (ribP > 0.01) {
+            const ribW = Math.max(9, w * 0.21);
+            // Soft shadow under ribbons
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            const vH = h * ribP;
+            ctx.fillRect(-ribW * 0.5 + 1.5, -h * 0.5, ribW, vH);
+
+            // Vertical satin ribbon
+            const vg = ctx.createLinearGradient(-ribW * 0.5, 0, ribW * 0.5, 0);
+            vg.addColorStop(0, ribDark);
+            vg.addColorStop(0.32, ribLight);
+            vg.addColorStop(0.6, ribMid);
+            vg.addColorStop(1, ribDark);
+            ctx.fillStyle = vg;
+            ctx.fillRect(-ribW * 0.5, -h * 0.5, ribW, vH);
+
+            // Horizontal satin belly-band expanding from center
+            const bandW = w * ribP;
+            const bandY = h * 0.02 - ribW * 0.5;
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.fillRect(-bandW * 0.5, bandY + 2, bandW, ribW);
+
+            const hg = ctx.createLinearGradient(0, bandY, 0, bandY + ribW);
+            hg.addColorStop(0, ribDark);
+            hg.addColorStop(0.32, ribLight);
+            hg.addColorStop(0.6, ribMid);
+            hg.addColorStop(1, ribDark);
+            ctx.fillStyle = hg;
+            ctx.fillRect(-bandW * 0.5, bandY, bandW, ribW);
+
+            // Stitched gold edge highlight on horizontal ribbon
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(-bandW * 0.5, bandY + 1.5, bandW, ribW - 3);
+          }
+          ctx.restore();
+
+          // Phase 3: Festive gift bow sitting right on top rim
+          if (bowScale > 0.01) {
+            ctx.save();
+            const bowY = -h * 0.5 - 5;
+            ctx.translate(0, bowY);
+            ctx.scale(bowScale, bowScale);
+
+            const bw = Math.max(15, w * 0.34);
+            const bh = Math.max(10, w * 0.22);
+
+            ctx.shadowColor = 'rgba(0,0,0,0.32)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 3;
+
+            const bg = ctx.createLinearGradient(-bw, -bh, bw, bh);
+            bg.addColorStop(0, ribLight);
+            bg.addColorStop(0.5, ribMid);
+            bg.addColorStop(1, ribDark);
+
+            // Ribbon tails
+            ctx.fillStyle = ribDark;
+            ctx.beginPath();
+            ctx.moveTo(-2, 2);
+            ctx.quadraticCurveTo(-bw * 0.65, bh * 0.9, -bw * 0.85, bh * 1.6);
+            ctx.lineTo(-bw * 0.42, bh * 1.25);
+            ctx.lineTo(-2, 6);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(2, 2);
+            ctx.quadraticCurveTo(bw * 0.65, bh * 0.9, bw * 0.85, bh * 1.6);
+            ctx.lineTo(bw * 0.42, bh * 1.25);
+            ctx.lineTo(2, 6);
+            ctx.closePath();
+            ctx.fill();
+
+            // Left loop
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-bw * 0.55, -bh * 1.45, -bw * 1.38, -bh * 0.35, -bw * 0.92, bh * 0.55);
+            ctx.bezierCurveTo(-bw * 0.55, bh * 0.95, -bw * 0.15, bh * 0.35, 0, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+
+            // Right loop
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(bw * 0.55, -bh * 1.45, bw * 1.38, -bh * 0.35, bw * 0.92, bh * 0.55);
+            ctx.bezierCurveTo(bw * 0.55, bh * 0.95, bw * 0.15, bh * 0.35, 0, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Center glossy knot
+            ctx.shadowBlur = 4;
+            const kg = ctx.createRadialGradient(-2, -2, 1, 0, 0, bh * 0.6);
+            kg.addColorStop(0, '#ffffff');
+            kg.addColorStop(0.35, ribLight);
+            kg.addColorStop(1, ribDark);
+            ctx.fillStyle = kg;
+            ctx.beginPath();
+            ctx.arc(0, 0, Math.max(5.5, w * 0.115), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.restore();
+          }
+        }
+
+        // Light flare sweep on gift-wrap completion
+        if (tv.flareProgress > 0.01) {
+          ctx.save();
+          drawRoundedTubePath(0, 0, w, h);
+          ctx.clip();
+          const fp = 1 - tv.flareProgress;
+          const fy = -h * 0.7 + fp * h * 1.6;
+          ctx.fillStyle = `rgba(255, 255, 255, ${tv.flareProgress * 0.55})`;
+          ctx.beginPath();
+          ctx.moveTo(-w, fy);
+          ctx.lineTo(w, fy - h * 0.25);
+          ctx.lineTo(w, fy - h * 0.25 + 22);
+          ctx.lineTo(-w, fy + 22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Frozen / Chained lock overlay on milestone locked tubes
+        const lockReq = (state.lockedReqs && state.lockedReqs[idx]) || 0;
+        if (lockReq > 0) {
+          ctx.save();
+          drawRoundedTubePath(0, 0, w, h);
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.28)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Diagonal ice/chain bands
+          ctx.clip();
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-half - 6, -h * 0.16);
+          ctx.lineTo(half + 6, h * 0.12);
+          ctx.moveTo(-half - 6, h * 0.12);
+          ctx.lineTo(half + 6, -h * 0.16);
+          ctx.stroke();
+          ctx.restore();
+
+          // Lock count pill badge
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(-24, -14, 48, 28, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.font = '800 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`🔒 ${lockReq}`, 0, 1);
+          ctx.restore();
+        }
+
+        // Small floating hint arrow above source/dest tube
+        if (isHintFrom || isHintTo) {
+          const bob = Math.sin(performance.now() * 0.009) * 5;
+          ctx.save();
+          ctx.fillStyle = '#fbbf24';
+          ctx.shadowColor = 'rgba(251, 191, 36, 0.7)';
+          ctx.shadowBlur = 10;
+          const ay = -h * 0.5 - 26 + bob;
+          ctx.beginPath();
+          if (isHintFrom) {
+            // Up arrow
+            ctx.moveTo(0, ay - 9);
+            ctx.lineTo(-8, ay + 3);
+            ctx.lineTo(8, ay + 3);
+          } else {
+            // Down arrow
+            ctx.moveTo(0, ay + 5);
+            ctx.lineTo(-8, ay - 7);
+            ctx.lineTo(8, ay - 7);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+      function easeInOutQuad(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+      // --- Main Loop ---
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        // Idle hint pulse after 14s
+        if (!state.won && !activePour && now - state.lastActionTime > 14000) {
+          document.getElementById('hintBtn').classList.add('pulse');
+        }
+
+        // Update tube springs
+        for (let i = 0; i < tubeVis.length; i++) {
+          const tv = tubeVis[i];
+          tv.x += (tv.targetX - tv.x) * Math.min(1, dt * 11);
+          tv.y += (tv.targetY - tv.y) * Math.min(1, dt * 11);
+          tv.scaleIn += (1 - tv.scaleIn) * Math.min(1, dt * 10);
+
+          const wantLift = state.selected === i ? 22 : 0;
+          tv.lift += (wantLift - tv.lift) * Math.min(1, dt * 16);
+
+          if (tv.shake > 0) tv.shake = Math.max(0, tv.shake - dt * 3.2);
+          if (tv.completeGlow > 0) tv.completeGlow = Math.max(0, tv.completeGlow - dt * 1.1);
+          if (tv.flareProgress > 0) tv.flareProgress = Math.max(0, tv.flareProgress - dt * 2.1);
+
+          // Wave damping
+          const k = 110;
+          const damp = 6.5;
+          const acc = -k * tv.wave - damp * tv.waveVel;
+          tv.waveVel += acc * dt;
+          tv.wave += tv.waveVel * dt;
+
+          // Gift-wrap animation (smooth progressive phase so wrapping is clearly visible)
+          const wantCork = isTubeComplete(state.tubes[i]) ? 1 : 0;
+          if (wantCork > tv.corkProgress) {
+            tv.corkProgress = Math.min(1, tv.corkProgress + dt * 1.15);
+          } else if (wantCork < tv.corkProgress) {
+            tv.corkProgress = Math.max(0, tv.corkProgress - dt * 3.5);
+          }
+
+          // Ambient micro bubbles in liquid tubes
+          if (state.tubes[i].length > 0 && Math.random() < dt * 0.45) {
+            spawnBubble(i);
+          }
+        }
+
+        // Update bubbles
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          b.life += dt;
+          b.yOff += b.speed * dt;
+          if (b.life >= b.maxLife) bubbles.splice(i, 1);
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.life >= p.maxLife) particles.splice(i, 1);
+        }
+
+        // Update confetti
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.life += dt;
+          c.vy += 480 * dt;
+          c.vx *= 0.992;
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vRot * dt;
+          if (c.life >= c.maxLife) confetti.splice(i, 1);
+        }
+
+        // Update hint timer
+        if (state.hint) {
+          state.hint.timer -= dt;
+          if (state.hint.timer <= 0) state.hint = null;
+        }
+
+        // Update active pouring animation
+        let pourOverrideFrom = null;
+        let pourOverrideTo = null;
+        let streamInfo = null;
+
+        if (activePour) {
+          const p = activePour;
+          const tvF = tubeVis[p.from];
+          const tvT = tubeVis[p.to];
+          const tiltAngle = p.dir * 1.18; // ~67 deg tilt
+
+          if (p.phase === 'move') {
+            p.t += dt / p.moveDur;
+            const e = easeOutCubic(Math.min(1, p.t));
+            const curX = p.startX + (p.pourX - p.startX) * e;
+            const curY = p.startY + (p.pourY - p.startY) * e - Math.sin(e * Math.PI) * 26;
+            const ang = tiltAngle * 0.65 * e;
+            pourOverrideFrom = { x: curX, y: curY, angle: ang };
+            if (p.t >= 1) {
+              p.phase = 'pour';
+              p.t = 0;
+              sound.playPour(p.pourDur, p.prevDstLen / CAP, (p.prevDstLen + p.amount) / CAP);
+            }
+          } else if (p.phase === 'pour') {
+            p.t += dt / p.pourDur;
+            const prog = Math.min(1, p.t);
+            const ang = tiltAngle * (0.65 + 0.35 * Math.min(1, prog * 3));
+
+            // Source tube drains smoothly
+            const srcCountFloat = p.prevSrcLen - p.amount * prog;
+            const srcFull = Math.ceil(srcCountFloat);
+            const srcTopScale = srcFull > 0 ? Math.max(0, srcCountFloat - (srcFull - 1)) : 0;
+            const srcLayers = state.tubes[p.from].slice(0, srcFull);
+
+            // Destination tube fills smoothly
+            const dstCountFloat = p.prevDstLen + p.amount * prog;
+            const dstFull = Math.ceil(dstCountFloat);
+            const dstTopScale = dstFull > 0 ? Math.max(0, dstCountFloat - (dstFull - 1)) : 0;
+            const dstLayers = state.tubes[p.to].slice(0, p.prevDstLen);
+            while (dstLayers.length < dstFull) dstLayers.push(p.color);
+
+            pourOverrideFrom = { x: p.pourX, y: p.pourY, angle: ang, layers: srcLayers, topScale: srcTopScale };
+            pourOverrideTo = { x: tvT.x, y: tvT.y - tvT.lift, angle: 0, layers: dstLayers, topScale: dstTopScale };
+
+            // Wave ripple inside destination tube
+            tvT.waveVel += Math.sin(now * 0.032) * 24 * dt;
+
+            // Compute mouth position of tilted source tube in world coords
+            const rimOffsetY = -tvF.h * 0.5;
+            const rimOffsetX = p.dir * (tvF.w * 0.42);
+            const cosA = Math.cos(ang);
+            const sinA = Math.sin(ang);
+            const mouthX = p.pourX + rimOffsetX * cosA - rimOffsetY * sinA;
+            const mouthY = p.pourY + rimOffsetX * sinA + rimOffsetY * cosA;
+
+            const innerH = tvT.h - 6.4;
+            const slotH = (innerH * 0.86) / CAP;
+            const dstSurfaceY = tvT.targetY + innerH * 0.5 + 2 - dstCountFloat * slotH;
+
+            streamInfo = {
+              x1: mouthX,
+              y1: mouthY,
+              x2: tvT.targetX,
+              y2: Math.max(tvT.targetY - tvT.h * 0.42, dstSurfaceY),
+              color: p.color,
+              alpha: prog > 0.88 ? (1 - prog) / 0.12 : 1
+            };
+
+            p.splashTimer -= dt;
+            if (p.splashTimer <= 0) {
+              p.splashTimer = 0.065;
+              spawnSplash(streamInfo.x2, streamInfo.y2, PALETTE[p.color].top, 2);
+            }
+
+            if (p.t >= 1) {
+              // Apply actual state transfer
+              if (!p.applied) {
+                for (let k = 0; k < p.amount; k++) {
+                  state.tubes[p.to].push(state.tubes[p.from].pop());
+                }
+                p.applied = true;
+              }
+              tvT.waveVel += 3.2;
+              p.phase = 'return';
+              p.t = 0;
+            }
+          } else if (p.phase === 'return') {
+            p.t += dt / p.retDur;
+            const e = easeInOutQuad(Math.min(1, p.t));
+            const curX = p.pourX + (tvF.targetX - p.pourX) * e;
+            const curY = p.pourY + (tvF.targetY - p.pourY) * e;
+            const ang = tiltAngle * (1 - e);
+            pourOverrideFrom = { x: curX, y: curY, angle: ang };
+            if (p.t >= 1) {
+              finishPour();
+            }
+          }
+        }
+
+        // --- Render ---
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        // Initialize / update subtle ambient bokeh dust
+        if (bokeh.length === 0) {
+          for (let i = 0; i < 20; i++) {
+            bokeh.push({
+              x: Math.random() * viewW,
+              y: Math.random() * viewH,
+              r: 2 + Math.random() * 5,
+              vx: (Math.random() - 0.5) * 9,
+              vy: -5 - Math.random() * 10,
+              a: 0.08 + Math.random() * 0.14
+            });
+          }
+        }
+        ctx.save();
+        const isLightTheme = document.body.classList.contains('light');
+        for (const bk of bokeh) {
+          bk.x += bk.vx * dt;
+          bk.y += bk.vy * dt;
+          if (bk.y < -12) { bk.y = viewH + 12; bk.x = Math.random() * viewW; }
+          if (bk.x < -12) bk.x = viewW + 12;
+          if (bk.x > viewW + 12) bk.x = -12;
+          ctx.fillStyle = isLightTheme ? `rgba(14, 165, 233, ${bk.a * 0.6})` : `rgba(224, 242, 254, ${bk.a})`;
+          ctx.beginPath();
+          ctx.arc(bk.x, bk.y, bk.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Micro screen shake when wrapping gifts or shattering ice
+        if (screenShake > 0.1) {
+          screenShake = Math.max(0, screenShake - dt * 28);
+          ctx.save();
+          ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+        }
+
+        // Soft glass shelf / contact shadow beneath each unique row of tubes
+        const rowYs = [];
+        for (const tv of tubeVis) {
+          const bot = Math.round(tv.targetY + tv.h * 0.5 + 8);
+          if (!rowYs.some(y => Math.abs(y - bot) < 16)) rowYs.push(bot);
+        }
+        for (const ry of rowYs) {
+          const sg = ctx.createRadialGradient(viewW * 0.5, ry, 20, viewW * 0.5, ry, Math.min(viewW * 0.44, 340));
+          sg.addColorStop(0, isLightTheme ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.11)');
+          sg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.ellipse(viewW * 0.5, ry, Math.min(viewW * 0.44, 340), 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw non-pouring tubes first
+        for (let i = 0; i < state.tubes.length; i++) {
+          if (activePour && i === activePour.from) continue;
+          if (activePour && i === activePour.to && pourOverrideTo) {
+            drawTube(i, pourOverrideTo);
+          } else {
+            drawTube(i, null);
+          }
+        }
+
+        // Draw pouring liquid stream behind mouth / into dest rim
+        if (streamInfo && streamInfo.alpha > 0.02) {
+          const pal = PALETTE[streamInfo.color % PALETTE.length];
+          ctx.save();
+          ctx.globalAlpha = streamInfo.alpha;
+          const sg = ctx.createLinearGradient(streamInfo.x1, streamInfo.y1, streamInfo.x2, streamInfo.y2);
+          sg.addColorStop(0, pal.top);
+          sg.addColorStop(1, pal.mid);
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = Math.max(6, (tubeVis[activePour.from]?.w || 54) * 0.14);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(streamInfo.x1, streamInfo.y1);
+          const ctrlX = streamInfo.x2;
+          const ctrlY = streamInfo.y1 + 6;
+          ctx.quadraticCurveTo(ctrlX, ctrlY, streamInfo.x2, streamInfo.y2);
+          ctx.stroke();
+
+          // Stream inner highlight
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw pouring source tube on top
+        if (activePour && pourOverrideFrom) {
+          drawTube(activePour.from, pourOverrideFrom);
+        }
+
+        // Draw splash & completion sparkles
+        for (const pt of particles) {
+          const alpha = 1 - pt.life / pt.maxLife;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size * alpha, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw win confetti
+        for (const c of confetti) {
+          const alpha = Math.min(1, (1 - c.life / c.maxLife) * 1.6);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+          ctx.restore();
+        }
+
+        if (screenShake > 0.1) ctx.restore();
+        animId = requestAnimationFrame(loop);
+      }
+
+      // --- Event Wiring ---
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        handleTubeTap(hitTestTube(x, y));
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', undoMove);
+      document.getElementById('stuckUndoBtn').addEventListener('click', undoMove);
+      document.getElementById('extraTubeBtn').addEventListener('click', addExtraTube);
+      document.getElementById('stuckTubeBtn').addEventListener('click', addExtraTube);
+      document.getElementById('hintBtn').addEventListener('click', showHint);
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        sound.unlock();
+        sound.playUndo();
+        loadLevel(state.level);
+      });
+      document.getElementById('stuckRestartBtn').addEventListener('click', () => {
+        sound.unlock();
+        sound.playUndo();
+        loadLevel(state.level);
+      });
+
+      document.getElementById('winReplayBtn').addEventListener('click', () => {
+        sound.unlock();
+        sound.playSelect();
+        loadLevel(state.level);
+      });
+      document.getElementById('winNextBtn').addEventListener('click', () => {
+        sound.unlock();
+        sound.playSelect();
+        loadLevel(state.level >= TOTAL_LEVELS ? 1 : state.level + 1);
+      });
+
+      document.getElementById('levelBtn').addEventListener('click', () => {
+        sound.unlock();
+        sound.playSelect();
+        renderLevelGrid();
+        openModal('levelModal');
+      });
+      document.getElementById('adCancelBtn').addEventListener('click', () => {
+        sound.playDeselect();
+        closeAdModal();
+      });
+      document.getElementById('adClaimBtn').addEventListener('click', () => {
+        sound.unlock();
+        claimAdReward();
+      });
+      let statsFilterClean = false;
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      function renderStatsModal() {
+        const pName = (save.playerName || 'Oyuncu').trim() || 'Oyuncu';
+        const nameInput = document.getElementById('playerNameInput');
+        if (document.activeElement !== nameInput) nameInput.value = pName;
+        document.getElementById('profileAvatar').textContent = pName.charAt(0).toUpperCase();
+        const doneKeys = Object.keys(save.bestMoves).map(Number).filter(n => n >= 1 && n <= TOTAL_LEVELS);
+        const completed = doneKeys.length;
+        let totalStars = 0;
+        let totalClean = 0;
+        let totalMoves = 0;
+        for (const k of doneKeys) {
+          totalStars += save.stars[k] || 0;
+          totalMoves += save.bestMoves[k] || 0;
+          if (save.cleanSolves[k]) totalClean++;
+        }
+        const pct = Math.round((completed / TOTAL_LEVELS) * 100);
+        document.getElementById('statCompleted').textContent = `${completed} / ${TOTAL_LEVELS}`;
+        document.getElementById('statStars').textContent = `${totalStars} / ${TOTAL_LEVELS * 3}`;
+        document.getElementById('statClean').textContent = totalClean;
+        document.getElementById('statTotalMoves').textContent = completed > 0 ? totalMoves : '—';
+        document.getElementById('statPct').textContent = save.lang === 'tr' ? `%${pct}` : `${pct}%`;
+        document.getElementById('statProgFill').style.width = `${pct}%`;
+
+        // Records list
+        const listEl = document.getElementById('recordsList');
+        const rows = doneKeys
+          .filter(lvl => !statsFilterClean || !!save.cleanSolves[lvl])
+          .map(lvl => {
+            const par = VERIFIED_LEVELS[lvl - 1] ? VERIFIED_LEVELS[lvl - 1].par : 0;
+            const best = statsFilterClean ? (save.bestCleanMoves[lvl] || save.bestMoves[lvl]) : save.bestMoves[lvl];
+            const clean = !!save.cleanSolves[lvl];
+            const st = save.stars[lvl] || 0;
+            return { lvl, par, best, clean, st, diff: best - par };
+          })
+          .sort((a, b) => a.diff - b.diff || a.lvl - b.lvl);
+
+        const t = L();
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="empty-state">${statsFilterClean ? t.emptyClean : t.emptyAll}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = rows.map(r => {
+          const starsHtml = [1, 2, 3].map(i => `<span class="${i <= r.st ? 'star-on' : 'star-off'}">★</span>`).join('');
+          const chip = r.clean
+            ? `<span class="clean-chip">${t.cleanChip}</span>`
+            : `<span class="clean-chip muted">${t.jokerChip}</span>`;
+          return `<div class="rec-row">
+            <div class="rec-left">
+              <div class="rec-lvl">#${r.lvl}</div>
+              <div class="rec-meta">
+                <strong>${escapeHtml(pName)} • ${r.best} ${t.movesUnit}</strong>
+                <span>${t.target} ${r.par} • ${starsHtml}</span>
+              </div>
+            </div>
+            <div class="rec-right">
+              ${chip}
+              <button class="rec-play-btn" data-play-lvl="${r.lvl}">${t.play}</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('.rec-play-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sound.unlock();
+            sound.playSelect();
+            closeModal('statsModal');
+            loadLevel(parseInt(btn.dataset.playLvl, 10));
+          });
+        });
+      }
+
+      function savePlayerName() {
+        const input = document.getElementById('playerNameInput');
+        const cleaned = input.value.trim().slice(0, 18) || 'Oyuncu';
+        save.playerName = cleaned;
+        persistSave();
+        input.value = cleaned;
+        document.getElementById('profileAvatar').textContent = cleaned.charAt(0).toUpperCase();
+        renderStatsModal();
+        const btn = document.getElementById('saveNameBtn');
+        btn.textContent = L().saved;
+        btn.classList.add('saved');
+        sound.unlock();
+        sound.playSelect();
+        haptic(10);
+        setTimeout(() => {
+          btn.textContent = L().save;
+          btn.classList.remove('saved');
+        }, 1200);
+      }
+      document.getElementById('saveNameBtn').addEventListener('click', savePlayerName);
+      document.getElementById('playerNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          savePlayerName();
+          e.target.blur();
+        }
+      });
+
+      document.getElementById('statsBtn').addEventListener('click', () => {
+        sound.unlock();
+        sound.playSelect();
+        renderStatsModal();
+        openModal('statsModal');
+      });
+      document.getElementById('closeStatsModalBtn').addEventListener('click', () => {
+        closeModal('statsModal');
+      });
+      document.getElementById('statsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'statsModal') closeModal('statsModal');
+      });
+      document.getElementById('tabStatsBtn').addEventListener('click', () => {
+        document.getElementById('tabStatsBtn').classList.add('active');
+        document.getElementById('tabRecordsBtn').classList.remove('active');
+        document.getElementById('tabStatsBtn').setAttribute('aria-selected', 'true');
+        document.getElementById('tabRecordsBtn').setAttribute('aria-selected', 'false');
+        document.getElementById('statsTabPane').style.display = 'block';
+        document.getElementById('recordsTabPane').style.display = 'none';
+      });
+      document.getElementById('tabRecordsBtn').addEventListener('click', () => {
+        document.getElementById('tabRecordsBtn').classList.add('active');
+        document.getElementById('tabStatsBtn').classList.remove('active');
+        document.getElementById('tabRecordsBtn').setAttribute('aria-selected', 'true');
+        document.getElementById('tabStatsBtn').setAttribute('aria-selected', 'false');
+        document.getElementById('statsTabPane').style.display = 'none';
+        document.getElementById('recordsTabPane').style.display = 'block';
+        renderStatsModal();
+      });
+      document.getElementById('filterAllBtn').addEventListener('click', () => {
+        statsFilterClean = false;
+        document.getElementById('filterAllBtn').classList.add('active');
+        document.getElementById('filterCleanBtn').classList.remove('active');
+        renderStatsModal();
+      });
+      document.getElementById('filterCleanBtn').addEventListener('click', () => {
+        statsFilterClean = true;
+        document.getElementById('filterCleanBtn').classList.add('active');
+        document.getElementById('filterAllBtn').classList.remove('active');
+        renderStatsModal();
+      });
+
+      document.getElementById('closeLevelModalBtn').addEventListener('click', () => {
+        closeModal('levelModal');
+      });
+      document.getElementById('levelModal').addEventListener('click', (e) => {
+        if (e.target.id === 'levelModal') closeModal('levelModal');
+      });
+
+      // Sound toggle
+      function applySoundUI() {
+        sound.muted = !!save.muted;
+        document.getElementById('soundIconOn').style.display = sound.muted ? 'none' : 'block';
+        document.getElementById('soundIconOff').style.display = sound.muted ? 'block' : 'none';
+      }
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        sound.unlock();
+        save.muted = !save.muted;
+        persistSave();
+        applySoundUI();
+        if (!save.muted) sound.playSelect();
+      });
+
+      // Theme toggle (supports all 5 collection themes)
+      function applyThemeUI() {
+        const t = save.theme || 'dark';
+        document.body.classList.remove('light', 'theme-sunset', 'theme-zen', 'theme-frost');
+        if (t === 'light') document.body.classList.add('light');
+        else if (t === 'sunset') document.body.classList.add('theme-sunset');
+        else if (t === 'zen') document.body.classList.add('theme-zen');
+        else if (t === 'frost') document.body.classList.add('theme-frost');
+        const isLight = t === 'light';
+        document.getElementById('themeIconSun').style.display = isLight ? 'none' : 'block';
+        document.getElementById('themeIconMoon').style.display = isLight ? 'block' : 'none';
+      }
+
+      function renderShopModal() {
+        const totalStars = getTotalStars();
+        document.getElementById('shopStarBalance').textContent = `★ ${totalStars}`;
+
+        const t = L();
+        const bottleGrid = document.getElementById('bottleGrid');
+        bottleGrid.innerHTML = BOTTLES.map(b => {
+          const unlocked = totalStars >= b.req;
+          const active = (save.bottleShape || 'classic') === b.id;
+          const bName = (t.bottles && t.bottles[b.id]) || b.name;
+          return `<button class="shop-card${active ? ' selected' : ''}${!unlocked ? ' locked' : ''}" data-bottle="${b.id}" ${!unlocked ? 'disabled' : ''}>
+            <span class="shop-name">${bName}</span>
+            <span class="shop-status">${active ? t.active : unlocked ? t.equip : `🔒 ${b.req} ★`}</span>
+          </button>`;
+        }).join('');
+        bottleGrid.querySelectorAll('.shop-card:not(:disabled)').forEach(btn => {
+          btn.addEventListener('click', () => {
+            save.bottleShape = btn.dataset.bottle;
+            persistSave();
+            sound.unlock();
+            sound.playSelect();
+            haptic(12);
+            renderShopModal();
+          });
+        });
+
+        const themeGrid = document.getElementById('themeGrid');
+        themeGrid.innerHTML = THEMES.map(th => {
+          const unlocked = totalStars >= th.req;
+          const active = (save.theme || 'dark') === th.id;
+          const thName = (t.themes && t.themes[th.id]) || th.name;
+          return `<button class="shop-card${active ? ' selected' : ''}${!unlocked ? ' locked' : ''}" data-theme="${th.id}" ${!unlocked ? 'disabled' : ''}>
+            <span class="shop-swatch" style="background:${th.swatch}"></span>
+            <span class="shop-name">${thName}</span>
+            <span class="shop-status">${active ? t.active : unlocked ? t.equip : `🔒 ${th.req} ★`}</span>
+          </button>`;
+        }).join('');
+        themeGrid.querySelectorAll('.shop-card:not(:disabled)').forEach(btn => {
+          btn.addEventListener('click', () => {
+            save.theme = btn.dataset.theme;
+            persistSave();
+            applyThemeUI();
+            sound.unlock();
+            sound.playSelect();
+            haptic(12);
+            renderShopModal();
+          });
+        });
+      }
+
+      document.getElementById('langBtn').addEventListener('click', () => {
+        sound.unlock();
+        save.lang = save.lang === 'tr' ? 'en' : 'tr';
+        persistSave();
+        applyLanguageUI();
+        sound.playSelect();
+        haptic(8);
+      });
+
+      document.getElementById('shopBtn').addEventListener('click', () => {
+        sound.unlock();
+        sound.playSelect();
+        renderShopModal();
+        openModal('shopModal');
+      });
+      document.getElementById('closeShopModalBtn').addEventListener('click', () => {
+        closeModal('shopModal');
+      });
+      document.getElementById('shopModal').addEventListener('click', (e) => {
+        if (e.target.id === 'shopModal') closeModal('shopModal');
+      });
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        sound.unlock();
+        save.theme = save.theme === 'light' ? 'dark' : 'light';
+        persistSave();
+        applyThemeUI();
+        sound.playSelect();
+      });
+
+      // Symbol (colorblind accessibility) toggle
+      function applySymbolUI() {
+        document.getElementById('symbolBtn').classList.toggle('active', !!save.symbols);
+      }
+      document.getElementById('symbolBtn').addEventListener('click', () => {
+        sound.unlock();
+        save.symbols = !save.symbols;
+        persistSave();
+        applySymbolUI();
+        sound.playSelect();
+      });
+
+      // Keyboard shortcuts for desktop players
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'z' || e.key === 'Z') undoMove();
+        else if (e.key === 'r' || e.key === 'R') loadLevel(state.level);
+        else if (e.key === 'h' || e.key === 'H') showHint();
+        else if (e.key === 'm' || e.key === 'M') document.getElementById('soundBtn').click();
+        else if (e.key === 'Escape') {
+          closeModal('levelModal');
+          closeModal('statsModal');
+          closeModal('shopModal');
+          closeAdModal();
+          state.selected = -1;
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // --- Init ---
+      window.addEventListener('load', () => {
+        applySoundUI();
+        applyThemeUI();
+        applySymbolUI();
+        resizeCanvas();
+        loadLevel(save.currentLevel || 1);
+        applyLanguageUI();
+        if (animId) cancelAnimationFrame(animId);
+        lastFrame = performance.now();
+        animId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
